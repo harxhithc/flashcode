@@ -145,6 +145,7 @@ jobs:
   publish-sbom:
     name: Generate & Attach Third-Party License SBOM
     needs: build-and-sign
+    if: ${{ !cancelled() && needs.build-and-sign.result == 'success' }}
     permissions:
       contents: write
     runs-on: ubuntu-22.04
