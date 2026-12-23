@@ -55,11 +55,11 @@
 
 Download prebuilt installers from [GitHub Releases](https://github.com/harxhithc/flashcode/releases/latest):
 
-| OS | Architecture | Packages |
-| --- | --- | --- |
-| **Linux** | `x86_64` | `.AppImage`, `.deb` |
-| **Windows** | `x86_64` | `.exe` NSIS Installer |
-| **macOS** | `arm64` / `x86_64` | Not yet available |
+| OS          | Architecture       | Packages              |
+| ----------- | ------------------ | --------------------- |
+| **Linux**   | `x86_64`           | `.AppImage`, `.deb`   |
+| **Windows** | `x86_64`           | `.exe` NSIS Installer |
+| **macOS**   | `arm64` / `x86_64` | Not yet available     |
 
 Installers bundle unmodified external CLI sidecars (isolated child processes; see [THIRD_PARTY_SIDECAR_NOTICES.txt](src-tauri/resources/THIRD_PARTY_SIDECAR_NOTICES.txt)): `arduino-cli` `1.6.0` (`GPL-3.0-only`), `ccache` `4.14.4` (`GPL-3.0-or-later`), and **30 starter Arduino libraries**.
 
@@ -68,17 +68,17 @@ Installers bundle unmodified external CLI sidecars (isolated child processes; se
 
 ## Shortcuts
 
-| Action | Shortcut |
-| --- | --- |
-| Save / Save As | `Ctrl+S` / `Ctrl+Shift+S` |
-| Open File | `Ctrl+O` |
-| New File / New Window | `Ctrl+N` / `Ctrl+Shift+N` |
-| Close Tab / Close Sketch | `Ctrl+W` / `Ctrl+Shift+W` |
-| Verify (Compile) | `Ctrl+B` or `Ctrl+R` |
-| Upload (Flash) | `Ctrl+U` |
-| Search Console / Clear Console | `Ctrl+F` / `Ctrl+L` |
-| Submit Commit Message (Git) | `Ctrl+Enter` |
-| Toggle Fullscreen | `F11` |
+| Action                         | Shortcut                  |
+| ------------------------------ | ------------------------- |
+| Save / Save As                 | `Ctrl+S` / `Ctrl+Shift+S` |
+| Open File                      | `Ctrl+O`                  |
+| New File / New Window          | `Ctrl+N` / `Ctrl+Shift+N` |
+| Close Tab / Close Sketch       | `Ctrl+W` / `Ctrl+Shift+W` |
+| Verify (Compile)               | `Ctrl+B` or `Ctrl+R`      |
+| Upload (Flash)                 | `Ctrl+U`                  |
+| Search Console / Clear Console | `Ctrl+F` / `Ctrl+L`       |
+| Submit Commit Message (Git)    | `Ctrl+Enter`              |
+| Toggle Fullscreen              | `F11`                     |
 
 ## Development
 
@@ -86,18 +86,21 @@ Installers bundle unmodified external CLI sidecars (isolated child processes; se
 <summary><strong>Prerequisites, commands, and releasing</strong></summary>
 
 ### Prerequisites
+
 - **Node.js** `22` (`20+`) & **pnpm** `12` (`9+`)
 - **Rust** stable (`rustfmt`, `clippy`)
 - **Linux:** `libwebkit2gtk-4.1-dev`, `libappindicator3-dev`, `librsvg2-dev`, `patchelf`, `libudev-dev`, `libsecret-1-dev`
 - **Windows:** Visual Studio C++ Build Tools (MSVC) & WebView2 Runtime
 
 ### Layout
+
 - `src/` — SolidJS, TypeScript (`strict`), Tailwind CSS v4, Monaco Editor, Vite 8
 - `src-tauri/` — Tauri v2, Rust, Tokio, sidecar & engine modules
 - `scripts/` — Sidecar/library fetchers, release script, and architecture/SPDX guards
 - `evals/` — Agent eval fixtures and Rust provider capability matrix
 
 ### Commands
+
 ```bash
 pnpm install              # Install dependencies
 pnpm tauri dev            # Run in dev mode (auto-fetches sidecars & starter libs)
