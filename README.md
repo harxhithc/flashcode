@@ -29,7 +29,7 @@
 
 <p align="center">
   <a href="assets/demo.mp4">
-    <img src="assets/demo.webp" alt="FlashCode IDE demo: ccache builds, memory tracking, concurrent USB and OTA flashing, and Flash Agent datasheet RAG" width="840" />
+    <img src="assets/demo.webp" alt="FlashCode IDE demo: ccache builds, memory tracking, concurrent USB and OTA flashing, and Flash Agent AI" width="840" />
   </a>
   <br />
   <sub><a href="assets/demo.mp4">Watch full 720p demo with audio (MP4)</a></sub>
@@ -45,7 +45,7 @@
 - **Serial Console, Plotter & Debug** — USB/mDNS port discovery, 16-channel plotter (CSV/PNG export), hex dump, multi-window port lock handoff, `addr2line` backtrace decoding, and ELF RAM/Flash symbol breakdown.
 - **Wireless OTA Flashing** — mDNS (`_arduino._tcp`) discovery, manual IP targets, OS keychain OTA passwords, and RFC1918 subnet enforcement.
 - **Integrated Git** — Live workspace watching, staging, inline diffs, checkpoints, branch switching, commit graph, and GitHub push.
-- **Flash Agent (AI Copilot)** — Inline completion, compiler error translation, hunk diff review, and datasheet RAG (`.pdf`, `.docx`, `.md`, `.csv`, `.txt`, images) with BYOK cloud providers or 100% offline Ollama / LM Studio.
+- **Flash Agent (AI Copilot)** — Inline completion, compiler error translation, hunk diff review, and local file attachments (`.pdf`, `.docx`, `.md`, `.csv`, `.txt`, images — chunked with BM25 keyword retrieval) with BYOK cloud providers or local Ollama / LM Studio.
 - **Enterprise-Ready Security** — Fail-closed admin policy, OS keychain secrets, path/symlink/Zip-Slip sandboxing, signed Ed25519 auto-updates, SBOM generation, and a clean uninstaller that preserves user sketches.
 
 **Supported ecosystems:** Arduino (AVR, MegaAVR, SAMD, Renesas UNO, Mbed Nano), ESP32, ESP8266, RP2040, STM32, Teensy  
@@ -123,5 +123,5 @@ See [AGENTS.md](AGENTS.md) for the full verification gate and engineering rules.
 FlashCode IDE uses a single-repo **open-core / source-available** model:
 
 - **Core IDE (`Apache-2.0`)** — Licensed under [Apache License, Version 2.0](LICENSE). Build a 100% open-source Community binary with `--no-default-features`.
-- **Flash Agent & Datasheet RAG (`LicenseRef-FlashCode-Proprietary`)** — Free for personal, student, and hobbyist use; commercial, SaaS, and redistribution rights reserved under [LICENSE-PROPRIETARY](LICENSE-PROPRIETARY) (see [scripts/proprietary-files.json](scripts/proprietary-files.json)).
+- **Flash Agent & Document Attachments (`LicenseRef-FlashCode-Proprietary`)** — Free for personal, student, and hobbyist use; commercial, SaaS, and redistribution rights reserved under [LICENSE-PROPRIETARY](LICENSE-PROPRIETARY) (see [scripts/proprietary-files.json](scripts/proprietary-files.json)).
 - **Compliance & Contributing** — See [NOTICE](NOTICE), [COMPLIANCE.md](COMPLIANCE.md), and [CONTRIBUTING.md](CONTRIBUTING.md).

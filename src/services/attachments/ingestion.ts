@@ -20,7 +20,7 @@ export async function processAgentAttachment(filePath: string): Promise<Processe
   return invokeCommand<ProcessedAttachment>("process_agent_attachment", { filePath });
 }
 
-/** Retrieves the top-K semantic chunks for an attachment. */
+/** Retrieves the top-K BM25-ranked chunks for an attachment. */
 export async function queryAttachmentChunks(
   attachmentId: string | null,
   query: string,

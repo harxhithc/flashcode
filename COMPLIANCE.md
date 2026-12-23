@@ -3,7 +3,7 @@
 FlashCode IDE uses a single-repository Open-Core structure:
 
 - **Core IDE Workbench (`Apache-2.0`):** All core editor, LSP, toolchain, serial monitor/plotter, pinout, memory analyzer, backtrace decoder, and Git modules (plus standalone `--no-default-features` Community builds) are licensed under the **Apache License, Version 2.0** (see [LICENSE](LICENSE)).
-- **Proprietary AI Agent & Datasheet RAG Layer (`LICENSE-PROPRIETARY`):** Modules marked with `SPDX-License-Identifier: LicenseRef-FlashCode-Proprietary` (`src-tauri/src/engine/agent_tools/{mod,dispatch,envelope,schemas,handlers/*}.rs`, `src-tauri/src/engine/attachments/*.rs`, and the autonomous agent/RAG TypeScript helpers under `src/`) remain protected under [LICENSE-PROPRIETARY](LICENSE-PROPRIETARY) (free for personal, hobbyist, and educational use; commercial/enterprise redistribution requires a license from the copyright holder).
+- **Proprietary AI Agent & Attachment Engine (`LICENSE-PROPRIETARY`):** Modules marked with `SPDX-License-Identifier: LicenseRef-FlashCode-Proprietary` (`src-tauri/src/engine/agent_tools/{mod,dispatch,envelope,schemas,handlers/*}.rs`, `src-tauri/src/engine/attachments/*.rs`, and the autonomous agent/attachment TypeScript helpers under `src/`) remain protected under [LICENSE-PROPRIETARY](LICENSE-PROPRIETARY) (free for personal, hobbyist, and educational use; commercial/enterprise redistribution requires a license from the copyright holder).
 
 See [NOTICE](NOTICE) for full attribution details.
 
