@@ -27,6 +27,7 @@
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "prepare:sidecars": "node scripts/fetch-sidecars.mjs",
     "prepare:starter-libs": "node scripts/fetch-starter-libs.mjs",
+    "release": "node scripts/release.mjs",
     "install:local": "node local/scripts/install-local.mjs"
   },
   "dependencies": {

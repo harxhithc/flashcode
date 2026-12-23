@@ -1,29 +1,29 @@
 <div align="center">
   <img src="public/logo.png" alt="FlashCode IDE Logo" width="76" height="76" />
   <h1>FlashCode IDE</h1>
-  <p><strong>Fast, minimalist, intelligent desktop IDE for embedded systems.</strong></p>
-  <p>Built with Tauri v2, SolidJS, Tailwind CSS v4, and Rust on top of bundled <code>arduino-cli</code>, <code>ccache</code>, and optional <code>clangd</code>.</p>
+  <p><strong>Fast, minimalist, AI-native desktop IDE for embedded systems.</strong></p>
+  <p>Tauri v2 · SolidJS · Rust · <code>arduino-cli</code> · <code>ccache</code> · <code>clangd</code></p>
 
   <p>
-    <a href="https://github.com/harxhithc/flashcode/releases">
+    <a href="https://github.com/harxhithc/flashcode/releases/latest">
       <img src="https://img.shields.io/badge/release-v0.1.0-eab308?style=flat-square" alt="Release v0.1.0" />
     </a>
     <a href="LICENSE">
-      <img src="https://img.shields.io/badge/license-Apache--2.0-27272a?style=flat-square" alt="License: Apache-2.0" />
+      <img src="https://img.shields.io/badge/license-Apache--2.0%20%2B%20Source--Available-27272a?style=flat-square" alt="License: Apache-2.0 + Source-Available" />
     </a>
     <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-27272a?style=flat-square" alt="Platform: Linux | Windows" />
-    <img src="https://img.shields.io/badge/stack-Tauri%20v2%20%E2%80%A2%20SolidJS%20%E2%80%A2%20Rust-06b6d4?style=flat-square" alt="Stack: Tauri v2, SolidJS, Rust" />
     <a href="https://github.com/harxhithc/flashcode/actions/workflows/ci.yml">
       <img src="https://github.com/harxhithc/flashcode/actions/workflows/ci.yml/badge.svg" alt="CI Quality Gate" />
     </a>
   </p>
 
   <p>
-    <a href="https://flashcodeide.com">Website</a> ·
-    <a href="#highlights">Highlights</a> ·
-    <a href="#install">Install</a> ·
+    <a href="https://github.com/harxhithc/flashcode/releases/latest">Download</a> ·
+    <a href="#features">Features</a> ·
     <a href="#shortcuts">Shortcuts</a> ·
-    <a href="#development">Development</a>
+    <a href="#development">Development</a> ·
+    <a href="#license">License</a> ·
+    <a href="https://flashcodeide.com">Website</a>
   </p>
 </div>
 
@@ -37,44 +37,34 @@
 
 ---
 
-## Highlights
+## Features
 
-- **Fast Native Workbench** — Lightweight Tauri v2 + Rust backend with Monaco Editor, multi-file sketch tabs, built-in example browser, sketchbook detection (including Windows OneDrive `Documents\Arduino`), and `clangd` IntelliSense backed by cached `compile_commands.json` (no clutter in your repo).
-- **Zero-Click Compile & Flash** — Detects missing `#include` headers and installs libraries, caches toolchains with bundled `ccache` (`37.5s` cold → `8.2s` warm on ESP32-S3), exports reproducible `sketch.yaml` profiles, and seeds **30 curated starter Arduino libraries** on first run.
-- **Resumable Downloads Manager** — Boards Manager, Library Manager, and Downloads drawer with pause/resume/cancel/delete, SHA-256 verification, stall watchdog, and persistent download queues.
-- **Pinout & Conflict Guard** — Interactive board pinout inspector catches strapping pin, input-only, internal flash, and shared peripheral collisions before you flash.
-- **Serial Console, Plotter, Backtrace & Memory Analyzer** — Native USB & mDNS port discovery (numeric `COM` sorting on Windows, `/dev/serial/by-id` + `/sys/class/tty` on Linux), 16-channel telemetry plotter with PNG/CSV export, hex dump view, multi-window `fs4` port lock handoff, `addr2line` crash backtrace decoding, and ELF RAM/Flash symbol analysis.
-- **Wireless OTA Flashing** — mDNS (`_arduino._tcp`) discovery, manual IP targets, keychain-scoped OTA passwords, and `espota.py` / network uploads with Air-Gapped RFC1918 subnet enforcement.
-- **Integrated Source Control** — Built-in Git drawer with live workspace watching (`inotify` on Linux, self-recovering `FindFirstChangeNotificationW` on Windows), staging, inline hunk diffs, checkpoints, branch management, commit graph, and GitHub PAT / `gh` CLI publish.
-- **Flash Agent (AI Copilot)** — Inline completion, compiler error translation, hunk diff review, and datasheet RAG (`.pdf`, `.docx`, `.md`, `.csv`, `.txt`, images) via cloud providers or 100% offline with Ollama / LM Studio.
-- **Enterprise Air-Gapped Governance & Keychain Security** — Fail-closed admin policy (`/etc/flashcode/policy.json`, `%PROGRAMDATA%\FlashCode\policy.json`), OS keychain storage (Secret Service on Linux, Windows Credential Manager with locale-independent purge), hardened path/symlink/Zip-Slip sandboxing, and Windows Job Object process-tree cleanup.
-- **Signed Auto-Updates & Clean Uninstall** — Ed25519-verified updates gated against active compiles/flashes, draft-gated releases with SBOM (`THIRD_PARTY_LICENSES.txt`) and sidecar notices, and an in-app uninstaller that preserves user sketches and admin policies.
+- **Fast Native Workbench** — Lightweight Tauri v2 + Rust core with Monaco Editor, multi-file sketch tabs, example browser, and `clangd` IntelliSense.
+- **Fast Compile & Flash** — Cached builds with bundled `ccache` (`37.5s` cold → `8.2s` warm on ESP32-S3), auto-detects missing `#include` libraries, reproducible `sketch.yaml` profiles, and **30 starter Arduino libraries** pre-seeded on first run.
+- **Pinout & Conflict Guard** — Flags strapping pin, input-only, internal flash, and shared peripheral collisions before you flash.
+- **Serial Console, Plotter & Debug** — USB/mDNS port discovery, 16-channel plotter (CSV/PNG export), hex dump, multi-window port lock handoff, `addr2line` backtrace decoding, and ELF RAM/Flash symbol breakdown.
+- **Wireless OTA Flashing** — mDNS (`_arduino._tcp`) discovery, manual IP targets, OS keychain OTA passwords, and RFC1918 subnet enforcement.
+- **Integrated Git** — Live workspace watching, staging, inline diffs, checkpoints, branch switching, commit graph, and GitHub push.
+- **Flash Agent (AI Copilot)** — Inline completion, compiler error translation, hunk diff review, and datasheet RAG (`.pdf`, `.docx`, `.md`, `.csv`, `.txt`, images) with BYOK cloud providers or 100% offline Ollama / LM Studio.
+- **Enterprise-Ready Security** — Fail-closed admin policy, OS keychain secrets, path/symlink/Zip-Slip sandboxing, signed Ed25519 auto-updates, SBOM generation, and a clean uninstaller that preserves user sketches.
 
-## Ecosystem Support
-
-| Category | Supported |
-| --- | --- |
-| **Boards & MCUs** | Arduino (AVR, MegaAVR, SAMD, Renesas UNO, Mbed Nano), ESP32, ESP8266, RP2040, STM32, Teensy |
-| **AI Providers** | Groq, Google Gemini, OpenAI, Anthropic Claude, NVIDIA NIM, OpenRouter, Ollama (local), LM Studio (local), Custom OpenAI-compatible |
+**Supported ecosystems:** Arduino (AVR, MegaAVR, SAMD, Renesas UNO, Mbed Nano), ESP32, ESP8266, RP2040, STM32, Teensy  
+**AI providers:** Groq, Google Gemini, OpenAI, Anthropic Claude, NVIDIA NIM, OpenRouter, Ollama, LM Studio, custom OpenAI-compatible endpoints
 
 ## Install
 
-Download prebuilt packages from [Releases](https://github.com/harxhithc/flashcode/releases):
+Download prebuilt installers from [GitHub Releases](https://github.com/harxhithc/flashcode/releases/latest):
 
-| OS | Architecture | Packages | Status |
-| --- | --- | --- | --- |
-| **Linux** | `x86_64` | `.AppImage`, `.deb` | Primary (`.deb` preserves `/etc/flashcode/policy.json` on purge) |
-| **Windows** | `x86_64` | `.exe` NSIS Installer | Primary (WebView2 bootstrapper; Windows `longPathAware` manifest) |
-| **macOS** | `arm64` / `x86_64` | — | Deferred (see [docs/cross-platform/00_MASTER_PLAN.md](docs/cross-platform/00_MASTER_PLAN.md)) |
+| OS | Architecture | Packages |
+| --- | --- | --- |
+| **Linux** | `x86_64` | `.AppImage`, `.deb` |
+| **Windows** | `x86_64` | `.exe` NSIS Installer |
+| **macOS** | `arm64` / `x86_64` | Not yet available |
 
-Release installers bundle unmodified standalone sidecars with SHA-256 verification and upstream notices (see [src-tauri/resources/THIRD_PARTY_SIDECAR_NOTICES.txt](src-tauri/resources/THIRD_PARTY_SIDECAR_NOTICES.txt)):
-
-- `arduino-cli` `1.6.0` (`GPL-3.0-only`, isolated child process)
-- `ccache` `4.14.4` (`GPL-3.0-or-later`, isolated child process)
-- **30 starter Arduino libraries** under `src-tauri/resources/starter-libs/`
+Installers bundle unmodified external CLI sidecars (isolated child processes; see [THIRD_PARTY_SIDECAR_NOTICES.txt](src-tauri/resources/THIRD_PARTY_SIDECAR_NOTICES.txt)): `arduino-cli` `1.6.0` (`GPL-3.0-only`), `ccache` `4.14.4` (`GPL-3.0-or-later`), and **30 starter Arduino libraries**.
 
 > [!NOTE]
-> `clangd` (for C/C++ IntelliSense), `git` / `gh` (for Source Control), and `python3` (for `espota.py` OTA uploads) are discovered automatically from your system or installed board toolchains when present. On Linux, grant serial access with `sudo usermod -a -G dialout $USER` (Debian/Ubuntu) or `sudo usermod -a -G uucp $USER` (Arch/Fedora), then log out and back in.
+> `clangd` (IntelliSense), `git` / `gh` (Source Control), and `python3` (OTA uploads) are detected automatically from your system or installed board toolchains. On Linux, grant serial access with `sudo usermod -a -G dialout $USER` (Debian/Ubuntu) or `sudo usermod -a -G uucp $USER` (Arch/Fedora), then log out and back in.
 
 ## Shortcuts
 
@@ -86,76 +76,49 @@ Release installers bundle unmodified standalone sidecars with SHA-256 verificati
 | Close Tab / Close Sketch | `Ctrl+W` / `Ctrl+Shift+W` |
 | Verify (Compile) | `Ctrl+B` or `Ctrl+R` |
 | Upload (Flash) | `Ctrl+U` |
-| Search Console Logs / Clear Console | `Ctrl+F` / `Ctrl+L` |
-| Commit Message Submit (Git) | `Ctrl+Enter` |
+| Search Console / Clear Console | `Ctrl+F` / `Ctrl+L` |
+| Submit Commit Message (Git) | `Ctrl+Enter` |
 | Toggle Fullscreen | `F11` |
 
 ## Development
 
 <details>
-<summary><strong>Prerequisites, architecture, and build/test commands</strong></summary>
+<summary><strong>Prerequisites, commands, and releasing</strong></summary>
 
 ### Prerequisites
+- **Node.js** `22` (`20+`) & **pnpm** `12` (`9+`)
+- **Rust** stable (`rustfmt`, `clippy`)
+- **Linux:** `libwebkit2gtk-4.1-dev`, `libappindicator3-dev`, `librsvg2-dev`, `patchelf`, `libudev-dev`, `libsecret-1-dev`
+- **Windows:** Visual Studio C++ Build Tools (MSVC) & WebView2 Runtime
 
-- **Node.js** `22` recommended (`20+`) & **pnpm** `12` (CI) / `9+`
-- **Rust** stable toolchain (`rustfmt`, `clippy`)
-- **Linux**: `libwebkit2gtk-4.1-dev`, `libappindicator3-dev`, `librsvg2-dev`, `patchelf`, `libudev-dev`, `libsecret-1-dev`
-- **Windows**: Visual Studio C++ Build Tools (MSVC) & WebView2 Runtime
-
-### Architecture
-
-- `src/` — SolidJS, TypeScript (`strict`, Node-22 erasable modules in `src/services/`), Tailwind CSS v4, Monaco Editor, Vite 8
-- `src-tauri/` — Tauri v2, Rust, Tokio, `111` registered IPC commands, `arduino-cli` & `ccache` sidecars, `clangd` LSP, Git/OTA/Serial/Toolchain/Uninstall engines
-- `scripts/` — Sidecar & starter-lib fetchers plus 11 architecture, bundle-budget, SPDX, and test-hygiene guardrails
-- `evals/` — `16` autonomous agent eval fixtures (`evals/agent/`) and `23` Rust provider capability matrix entries (`evals/rust-capability-matrix.json`)
-- `docs/cross-platform/` — Cross-platform compatibility master plan and phase blueprints
+### Layout
+- `src/` — SolidJS, TypeScript (`strict`), Tailwind CSS v4, Monaco Editor, Vite 8
+- `src-tauri/` — Tauri v2, Rust, Tokio, sidecar & engine modules
+- `scripts/` — Sidecar/library fetchers, release script, and architecture/SPDX guards
+- `evals/` — Agent eval fixtures and Rust provider capability matrix
 
 ### Commands
-
 ```bash
-# Install dependencies
-pnpm install
+pnpm install              # Install dependencies
+pnpm tauri dev            # Run in dev mode (auto-fetches sidecars & starter libs)
+pnpm tauri build          # Build Full edition (append `-- --no-default-features` for Community)
 
-# Fetch bundled sidecars & starter libraries (also run automatically by tauri dev/build)
-pnpm prepare:sidecars
-pnpm prepare:starter-libs
-
-# Run desktop app in development mode
-pnpm tauri dev
-
-# Build installer (Full edition default; append `-- --no-default-features` for Community edition)
-pnpm tauri build
-
-# Frontend checks, 70 unit test suites, agent evals, and production bundle
 pnpm typecheck && pnpm test && pnpm test:evals && pnpm build
-
-# Architecture, bundle, SPDX, and hygiene guardrails
-node scripts/check-file-size.mjs --mode enforce
-node scripts/check-duplicate-helpers.mjs
-node scripts/check-spdx.mjs
-node scripts/check-import-boundaries.mjs
-node scripts/check-test-glob.mjs
-node scripts/check-bundle-chunks.mjs --max-index-raw-kb 275 --max-index-gz-kb 80
-node scripts/check-rust-allow-ratchet.mjs
-node scripts/check-unused-imports-and-dup-tests.mjs
-node scripts/check-doc-paths.mjs
-
-# Rust formatting, Clippy, tests (Community & Full), and HIL compile check
-cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
-cargo clippy --manifest-path src-tauri/Cargo.toml --no-default-features --all-targets -- -D warnings
-cargo clippy --manifest-path src-tauri/Cargo.toml --features proprietary --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml --no-default-features
 cargo test --manifest-path src-tauri/Cargo.toml --features proprietary
-cargo check --manifest-path src-tauri/Cargo.toml --tests --features hardware-hil
 
-# License policy audit (Linux & Windows x64/arm64 graph targets)
-cargo deny --manifest-path src-tauri/Cargo.toml check licenses
+# Bump package.json, tauri.conf.json, Cargo.toml, Cargo.lock, commit, tag, and push
+pnpm release patch        # or: minor | major | 0.2.0-rc1
 ```
+
+See [AGENTS.md](AGENTS.md) for the full verification gate and engineering rules.
 
 </details>
 
 ## License
 
-- **Core IDE Workbench** — Licensed under [Apache License, Version 2.0](LICENSE) (standalone open-source build via `--no-default-features`).
-- **Flash Agent & Datasheet RAG Engine** — `108` files marked `SPDX-License-Identifier: LicenseRef-FlashCode-Proprietary` (tracked in [scripts/proprietary-files.json](scripts/proprietary-files.json)) are governed by [LICENSE-PROPRIETARY](LICENSE-PROPRIETARY) (**free for personal, student, and hobbyist use**; All Commercial Rights Reserved).
-- **Governance** — See [NOTICE](NOTICE), [COMPLIANCE.md](COMPLIANCE.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md).
+FlashCode IDE uses a single-repo **open-core / source-available** model:
+
+- **Core IDE (`Apache-2.0`)** — Licensed under [Apache License, Version 2.0](LICENSE). Build a 100% open-source Community binary with `--no-default-features`.
+- **Flash Agent & Datasheet RAG (`LicenseRef-FlashCode-Proprietary`)** — Free for personal, student, and hobbyist use; commercial, SaaS, and redistribution rights reserved under [LICENSE-PROPRIETARY](LICENSE-PROPRIETARY) (see [scripts/proprietary-files.json](scripts/proprietary-files.json)).
+- **Compliance & Contributing** — See [NOTICE](NOTICE), [COMPLIANCE.md](COMPLIANCE.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
