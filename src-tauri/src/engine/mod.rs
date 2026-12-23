@@ -1,0 +1,35 @@
+pub mod agent_context;
+#[cfg(feature = "proprietary")]
+pub mod agent_tools;
+pub mod agent_trace;
+pub mod ai;
+#[cfg(feature = "proprietary")]
+pub mod attachments;
+pub mod backtrace;
+pub mod board_db;
+pub mod compile_state;
+pub mod dependencies;
+pub mod diagnostics;
+pub mod downloads;
+pub mod error;
+pub mod git;
+pub mod github_auth;
+pub mod http;
+pub mod library_manager;
+pub mod library_scan;
+pub mod lsp;
+pub mod memory_analyzer;
+pub mod ota;
+pub mod paths;
+pub mod perf_trace;
+pub mod pin_scanner;
+pub mod platform;
+pub mod platform_fs;
+pub mod policy;
+pub mod process;
+#[cfg(windows)]
+mod process_win;
+pub mod secrets;
+pub mod serial;
+pub mod toolchain;
+pub mod uninstall;

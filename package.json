@@ -1,0 +1,59 @@
+{
+  "name": "flashcode",
+  "version": "0.1.0",
+  "description": "Fast, minimalist, intelligent embedded systems IDE",
+  "homepage": "https://flashcodeide.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/harxhithc/flashcode.git"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/services/**/*.test.mjs\"",
+    "test:evals": "node --test src/services/agentEvals.test.mjs",
+    "check:test-glob": "node scripts/check-test-glob.mjs",
+    "check:architecture": "node scripts/check-file-size.mjs --mode enforce && node scripts/check-duplicate-helpers.mjs",
+    "check:duplicates": "node scripts/check-duplicate-helpers.mjs",
+    "check:bundle": "node scripts/check-bundle-chunks.mjs",
+    "check:spdx": "node scripts/check-spdx.mjs && node scripts/check-import-boundaries.mjs",
+    "eval:live": "node scripts/liveAgentEval.mjs",
+    "build:eval-bridge": "cargo build --manifest-path src-tauri/Cargo.toml --bin agent_eval_bridge",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "prepare:sidecars": "node scripts/fetch-sidecars.mjs",
+    "prepare:starter-libs": "node scripts/fetch-starter-libs.mjs",
+    "install:local": "node local/scripts/install-local.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-opener": "^2",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
+    "clsx": "^2.1.1",
+    "lucide-solid": "^0.475.0",
+    "monaco-editor": "^0.52.2",
+    "solid-js": "^1.9.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.18",
+    "@tauri-apps/cli": "^2",
+    "@wdio/cli": "^10.2.0",
+    "@wdio/local-runner": "^10.2.0",
+    "@wdio/mocha-framework": "^10.2.0",
+    "@wdio/spec-reporter": "^10.2.0",
+    "@wdio/tauri-plugin": "^1.5.1",
+    "@wdio/tauri-service": "^1.5.1",
+    "serialport": "^13.0.0",
+    "tailwindcss": "^4.1.18",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.16",
+    "vite-plugin-solid": "^2.11.12",
+    "webdriverio": "^10.2.0",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "name": "gemini-thought-signature-handoff",
+  "description": "Gemini 3.8 Flash multi-step tool loop preserves opaque extra_content.google.thought_signature across turns without HTTP 400s.",
+  "provider": {
+    "id": "google",
+    "model": "gemini-3.8-flash",
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai"
+  },
+  "params": {
+    "userGoal": "Fix RadioLib SX1278::begin in radio_manager.cpp and verify build",
+    "sketchDir": "/tmp/flashcode-eval-gemini-thought-sig",
+    "activeFileName": "radio_manager.cpp",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "auto",
+    "maxSteps": 6
+  },
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "gem_c1",
+          "name": "read_file",
+          "arguments": { "path": "radio_manager.cpp", "start_line": 1, "end_line": 80 },
+          "extraContent": { "google": { "thought_signature": "opaque_gem_sig_turn1" } }
+        }
+      ]
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "gem_c2",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "old_text": "_radio.begin(434.0, 125.0, 9, 7, 0x12, 10, 8);",
+            "new_text": "ConfigLoRa_t cfg;\ncfg.freq = 434.0;\n_radio.begin(cfg);",
+            "summary": "Migrate SX1278::begin to ConfigLoRa_t"
+          },
+          "extraContent": { "google": { "thought_signature": "opaque_gem_sig_turn2" } }
+        }
+      ]
+    },
+    {
+      "reply": "Updated radio_manager.cpp to use ConfigLoRa_t and verified the ESP32 build."
+    }
+  ],
+  "toolResults": {
+    "read_file": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "path": "radio_manager.cpp",
+          "startLine": 1,
+          "endLine": 80,
+          "content": "int state = _radio.begin(434.0, 125.0, 9, 7, 0x12, 10, 8);"
+        }
+      }
+    ],
+    "apply_patch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "path": "radio_manager.cpp",
+          "applied": true,
+          "staged": false,
+          "hunksApplied": 1,
+          "summary": "Migrate SX1278::begin to ConfigLoRa_t",
+          "originalContent": "_radio.begin(434.0, 125.0, 9, 7, 0x12, 10, 8);",
+          "newContent": "ConfigLoRa_t cfg;\ncfg.freq = 434.0;\n_radio.begin(cfg);",
+          "verification": { "compiled": true, "success": true, "diagnostics": [] }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "repairClass": "single_file",
+    "status": "completed",
+    "pendingDiffs": 0,
+    "stepsUsedAtMost": 2,
+    "filesChanged": ["radio_manager.cpp"],
+    "geminiThoughtSignatures": ["opaque_gem_sig_turn1", "opaque_gem_sig_turn2"]
+  }
+}

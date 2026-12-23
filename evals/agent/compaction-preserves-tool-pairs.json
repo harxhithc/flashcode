@@ -1,0 +1,144 @@
+{
+  "name": "compaction-preserves-tool-pairs",
+  "description": "A tiny context budget forces old tool outputs to be compacted mid-run; every outgoing provider payload must still keep each assistant tool call paired with exactly one tool result.",
+  "provider": {
+    "id": "openai",
+    "model": "gpt-4o",
+    "baseUrl": "https://api.openai.com/v1"
+  },
+  "params": {
+    "userGoal": "Inspect the radio driver files without losing tool-call history",
+    "sketchDir": "/tmp/flashcode-eval-compaction",
+    "activeFileName": "radio_manager.cpp",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "auto",
+    "maxSteps": 8,
+    "capability": {
+      "protocolFamily": "openai",
+      "toolDialect": "openai",
+      "requiresToolResultName": false,
+      "maxTools": 128,
+      "schemaComplexity": "full",
+      "supportsNativeTools": true,
+      "supportsVision": false,
+      "contextWindow": 32768,
+      "maxOutputTokens": 2048,
+      "smallModelMode": false,
+      "rateLimitProfile": "standard"
+    }
+  },
+  "turns": [
+    {
+      "toolCalls": [
+        { "id": "c1", "name": "read_file", "arguments": { "path": "f1.ino" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "c2", "name": "read_file", "arguments": { "path": "f2.ino" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "c3", "name": "read_file", "arguments": { "path": "f3.ino" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "c4", "name": "read_file", "arguments": { "path": "f4.ino" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "c5", "name": "read_file", "arguments": { "path": "f5.ino" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "c6", "name": "read_file", "arguments": { "path": "f6.ino" } }
+      ]
+    },
+    {
+      "reply": "Compaction preserved every tool-call pair across the inspected files."
+    }
+  ],
+  "toolResults": {
+    "read_file": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "path": "f1.ino",
+          "startLine": 1,
+          "endLine": 80,
+          "contentRepeat": "0123456789abcdef",
+          "contentRepeatChars": 5000
+        }
+      },
+      {
+        "toolSuccess": true,
+        "output": {
+          "path": "f2.ino",
+          "startLine": 1,
+          "endLine": 80,
+          "contentRepeat": "0123456789abcdef",
+          "contentRepeatChars": 200
+        }
+      },
+      {
+        "toolSuccess": true,
+        "output": {
+          "path": "f3.ino",
+          "startLine": 1,
+          "endLine": 80,
+          "contentRepeat": "0123456789abcdef",
+          "contentRepeatChars": 200
+        }
+      },
+      {
+        "toolSuccess": true,
+        "output": {
+          "path": "f4.ino",
+          "startLine": 1,
+          "endLine": 80,
+          "contentRepeat": "0123456789abcdef",
+          "contentRepeatChars": 200
+        }
+      },
+      {
+        "toolSuccess": true,
+        "output": {
+          "path": "f5.ino",
+          "startLine": 1,
+          "endLine": 80,
+          "contentRepeat": "0123456789abcdef",
+          "contentRepeatChars": 200
+        }
+      },
+      {
+        "toolSuccess": true,
+        "output": {
+          "path": "f6.ino",
+          "startLine": 1,
+          "endLine": 80,
+          "contentRepeat": "0123456789abcdef",
+          "contentRepeatChars": 200
+        }
+      }
+    ]
+  },
+  "expect": {
+    "status": "completed",
+    "toolSequence": [
+      "read_file",
+      "read_file",
+      "read_file",
+      "read_file",
+      "read_file",
+      "read_file"
+    ],
+    "payloadCount": 7,
+    "compactionObserved": true,
+    "finalReplyIncludes": "Compaction preserved",
+    "pendingDiffs": 0
+  }
+}

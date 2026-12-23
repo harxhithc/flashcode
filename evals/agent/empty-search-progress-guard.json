@@ -1,0 +1,78 @@
+{
+  "name": "empty-search-progress-guard",
+  "description": "Empty searches and semantically repeated queries trigger a corrective message after 2 turns and abort cleanly on a forced turn that ignores the directive.",
+  "params": {
+    "userGoal": "Fix missing SX1278::setPacketReceivedAction in radio_manager.cpp",
+    "sketchDir": "/tmp/flashcode-eval-empty-search",
+    "activeFileName": "radio_manager.cpp",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "auto",
+    "maxSteps": 10
+  },
+  "turns": [
+    {
+      "toolCalls": [
+        { "id": "tc1", "name": "find_symbol", "arguments": { "symbol": "SX1278::setPacketReceivedAction" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "tc2", "name": "find_symbol", "arguments": { "symbol": "sx1278::setPacketReceivedAction()" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "tc3", "name": "search_workspace", "arguments": { "query": "setPacketReceivedAction" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "tc4", "name": "search_workspace", "arguments": { "query": "setPacketReceivedAction" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "tc5", "name": "search_workspace", "arguments": { "query": "setPacketReceivedAction" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "tc6", "name": "search_workspace", "arguments": { "query": "setPacketReceivedAction" } }
+      ]
+    },
+    {
+      "toolCalls": [
+        { "id": "tc7", "name": "search_workspace", "arguments": { "query": "setPacketReceivedAction" } }
+      ]
+    }
+  ],
+  "toolResults": {
+    "find_symbol": [
+      {
+        "toolSuccess": true,
+        "output": { "symbol": "SX1278::setPacketReceivedAction", "scope": "all", "matches": [] }
+      }
+    ],
+    "search_workspace": [
+      {
+        "toolSuccess": true,
+        "output": { "query": "setPacketReceivedAction", "scope": "workspace", "matches": [] }
+      }
+    ]
+  },
+  "expect": {
+    "status": "no_progress",
+    "toolSequence": ["find_symbol", "search_workspace"],
+    "finalReplyIncludes": "Diagnostics found:",
+    "finalReplyIncludesAll": [
+      "Diagnostics found:**",
+      "Files changed:**",
+      "Current compile state:**",
+      "Next recommended action:**"
+    ],
+    "finalReplyExcludes": "Review the step timeline",
+    "repeatedSemanticCallCount": 1,
+    "loopBreakerActions": ["corrective_message", "soft_steer", "force_action", "stop_no_progress"],
+    "pendingDiffs": 0
+  }
+}

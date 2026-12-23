@@ -1,0 +1,85 @@
+{
+  "name": "max-step-summary",
+  "description": "Hitting maxSteps must produce a structured summary with diagnostics, files changed, compile state, and next action instead of referencing a hidden timeline.",
+  "params": {
+    "userGoal": "Fix RadioLib compile error in radio_manager.cpp",
+    "sketchDir": "/tmp/flashcode-eval-max-step-summary",
+    "activeFileName": "radio_manager.cpp",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "auto",
+    "maxSteps": 2
+  },
+  "turns": [
+    {
+      "toolCalls": [{ "id": "d1", "name": "get_compile_diagnostics", "arguments": {} }]
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "p1",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "edits": [{ "old_text": "radio.begin(433.0);", "new_text": "radio.begin(cfg);" }],
+            "summary": "Pass ConfigLoRa_t"
+          }
+        }
+      ]
+    }
+  ],
+  "toolResults": {
+    "get_compile_diagnostics": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "file": "radio_manager.cpp",
+              "line": 12,
+              "column": 15,
+              "message": "no matching function for call to 'SX1278::begin'"
+            }
+          ]
+        }
+      }
+    ],
+    "apply_patch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "path": "radio_manager.cpp",
+          "applied": true,
+          "staged": false,
+          "summary": "Pass ConfigLoRa_t",
+          "originalContent": "radio.begin(433.0);",
+          "newContent": "radio.begin(cfg);"
+        }
+      }
+    ],
+    "compile_active_sketch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": false,
+          "stderr": "radio_manager.cpp:12:15: error: 'cfg' was not declared in this scope"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "status": "max_steps_reached",
+    "finalReplyIncludes": "Next recommended action:",
+    "finalReplyIncludesAll": [
+      "Diagnostics found:**",
+      "Files changed:** radio_manager.cpp",
+      "Current compile state:**",
+      "Next recommended action:**"
+    ],
+    "finalReplyExcludes": "Review the step timeline",
+    "filesChanged": ["radio_manager.cpp"],
+    "pendingDiffs": 0
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "arduino-cli": {
+    "version": "1.6.0",
+    "license": "GPL-3.0-only",
+    "sourceUrl": "https://github.com/arduino/arduino-cli/tree/v1.6.0",
+    "targets": {
+      "x86_64-unknown-linux-gnu": {
+        "url": "https://github.com/arduino/arduino-cli/releases/download/v1.6.0/arduino-cli_1.6.0_Linux_64bit.tar.gz",
+        "sha256": "321ee249f44c78053234fec0f36101092bc6021bf24939e15e0cc2449c5ed250",
+        "archiveEntry": "arduino-cli",
+        "outputName": "arduino-cli-x86_64-unknown-linux-gnu"
+      },
+      "x86_64-pc-windows-msvc": {
+        "url": "https://github.com/arduino/arduino-cli/releases/download/v1.6.0/arduino-cli_1.6.0_Windows_64bit.zip",
+        "sha256": "2769b9b282ce597db9679d8ec14d726d57004ca4205ef4d7a795bf36b6cdc9d8",
+        "archiveEntry": "arduino-cli.exe",
+        "outputName": "arduino-cli-x86_64-pc-windows-msvc.exe"
+      }
+    }
+  },
+  "ccache": {
+    "version": "4.14.4",
+    "license": "GPL-3.0-or-later",
+    "sourceUrl": "https://github.com/ccache/ccache/tree/v4.14.4",
+    "targets": {
+      "x86_64-unknown-linux-gnu": {
+        "url": "https://github.com/ccache/ccache/releases/download/v4.14.4/ccache-4.14.4-linux-x86_64-musl-static.tar.gz",
+        "sha256": "0bc8e7d2f7f23a9c31d824955d51e6b61eb4ffbe32ae2615696769d87c3a07a2",
+        "archiveEntry": "ccache-4.14.4-linux-x86_64-musl-static/ccache",
+        "outputName": "ccache-x86_64-unknown-linux-gnu"
+      },
+      "x86_64-pc-windows-msvc": {
+        "url": "https://github.com/ccache/ccache/releases/download/v4.14.4/ccache-4.14.4-windows-x86_64.zip",
+        "sha256": "e3084bd3660319dd27d561edb95e33a926b11ca1617985ea50ed8a2ec24fe80e",
+        "archiveEntry": "ccache-4.14.4-windows-x86_64/ccache.exe",
+        "outputName": "ccache-x86_64-pc-windows-msvc.exe"
+      }
+    }
+  }
+}

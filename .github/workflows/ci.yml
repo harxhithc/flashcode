@@ -1,0 +1,162 @@
+name: CI Quality Gate
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  frontend-check:
+    name: Frontend Check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Architecture & boundary guards
+        run: |
+          node scripts/check-test-glob.mjs
+          node scripts/check-file-size.mjs --mode enforce
+          node scripts/check-duplicate-helpers.mjs
+          node scripts/check-spdx.mjs
+          node scripts/check-import-boundaries.mjs
+          node scripts/check-rust-allow-ratchet.mjs
+          node scripts/check-unused-imports-and-dup-tests.mjs
+          node scripts/check-doc-paths.mjs
+          node scripts/check-dead-exports.mjs --mode warn
+          node scripts/check-tiny-files.mjs --mode warn
+
+      - name: TypeScript typecheck
+        run: pnpm exec tsc --noEmit
+
+      - name: Run frontend service unit tests
+        run: node --test "src/services/**/*.test.mjs"
+
+      - name: Run agent eval fixtures
+        run: node --test src/services/agentEvals.test.mjs
+
+      - name: Build production bundle
+        run: pnpm build
+
+      - name: Assert manual bundle chunks and entry budget
+        run: node scripts/check-bundle-chunks.mjs --max-index-raw-kb 275 --max-index-gz-kb 80
+
+  rust-check:
+    name: Rust Check (${{ matrix.os }})
+    env:
+      # Disable full debuginfo in CI to keep ubuntu-22.04 disk usage bounded and speed up linking.
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Rust Stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          shared-key: rust-ci
+
+      - name: Install Linux system libraries
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libudev-dev libsecret-1-dev
+
+      - name: Setup Node.js for bundled sidecars & starter libraries
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Prepare bundled sidecars and starter libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/fetch-sidecars.mjs
+          node scripts/fetch-starter-libs.mjs
+          ls -lh src-tauri/binaries src-tauri/resources/starter-libs
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+
+      - name: Run Clippy (Community & Full)
+        shell: bash
+        run: |
+          cargo clippy --manifest-path src-tauri/Cargo.toml --no-default-features --all-targets -- -D warnings
+          cargo clippy --manifest-path src-tauri/Cargo.toml --features proprietary --all-targets -- -D warnings
+
+      - name: Run Rust unit tests (Community & Full)
+        shell: bash
+        run: |
+          cargo test --manifest-path src-tauri/Cargo.toml --no-default-features
+          cargo test --manifest-path src-tauri/Cargo.toml --features proprietary
+          cargo check --manifest-path src-tauri/Cargo.toml --tests --features hardware-hil
+
+  license-audit:
+    name: License & SBOM Policy Audit
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit npm production dependency licenses
+        run: npx --yes license-checker-rseidelsohn --production --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;Unlicense;CC0-1.0;MPL-2.0"
+
+      - name: Audit Rust crate licenses with cargo-deny
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: src-tauri/Cargo.toml
+          command: check
+          command-arguments: licenses

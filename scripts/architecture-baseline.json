@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-22",
+  "measurement": {
+    "lineCount": "newline-delimited lines (compatible with wc -l on LF files)",
+    "scopes": [
+      "src",
+      "src-tauri/src",
+      "src-tauri/tests",
+      "scripts"
+    ],
+    "extensions": [
+      ".rs",
+      ".ts",
+      ".tsx",
+      ".mjs",
+      ".js"
+    ],
+    "warnAbove": 500,
+    "failAbove": 600,
+    "hardFailAbove": 1000
+  },
+  "testFiles": [
+    "src/services/agent/compaction.test.mjs",
+    "src/services/agent/heuristics.test.mjs",
+    "src/services/agent/loopCharacterization.test.mjs",
+    "src/services/agent/loopCore.test.mjs",
+    "src/services/agent/loopEnvelopes.test.mjs",
+    "src/services/agent/loopFastPath.test.mjs",
+    "src/services/agent/loopGuardrails.test.mjs",
+    "src/services/agent/loopModes.test.mjs",
+    "src/services/agent/loopRecovery.test.mjs",
+    "src/services/agent/loopVerification.test.mjs",
+    "src/services/agent/toolPolicy.test.mjs",
+    "src/services/agent/transcript.test.mjs",
+    "src/services/agent/xmlToolCalls.test.mjs",
+    "src/services/agentEvals.test.mjs",
+    "src/services/agentMetrics.test.mjs",
+    "src/services/agentProgress.test.mjs",
+    "src/services/agentResponseParser.test.mjs",
+    "src/services/agentSubagents.test.mjs",
+    "src/services/agentVerifyHelper.test.mjs",
+    "src/services/ai.test.mjs",
+    "src/services/ai/aiServiceChat.test.mjs",
+    "src/services/ai/aiServiceConfig.test.mjs",
+    "src/services/ai/aiServiceTools.test.mjs",
+    "src/services/ai/aiServiceToolsFailover.test.mjs",
+    "src/services/ai/aiServiceTraces.test.mjs",
+    "src/services/aiConfigStore.test.mjs",
+    "src/services/aiRetryHelper.test.mjs",
+    "src/services/attachmentHelpers.test.mjs",
+    "src/services/attachments/payload.test.mjs",
+    "src/services/autoSave.test.mjs",
+    "src/services/backtraceParser.test.mjs",
+    "src/services/boardDiagnostics.test.mjs",
+    "src/services/diffHunkHelper.test.mjs",
+    "src/services/downloads.test.mjs",
+    "src/services/edition.test.mjs",
+    "src/services/fileSessionHelpers.test.mjs",
+    "src/services/fqbn.test.mjs",
+    "src/services/git.test.mjs",
+    "src/services/githubAuth.test.mjs",
+    "src/services/hardware.test.mjs",
+    "src/services/ipc.test.mjs",
+    "src/services/libraries.test.mjs",
+    "src/services/lspClient.test.mjs",
+    "src/services/ota.test.mjs",
+    "src/services/pathUtils.test.mjs",
+    "src/services/perfTrace.test.mjs",
+    "src/services/pinScanner.test.mjs",
+    "src/services/policy.test.mjs",
+    "src/services/providerAdapters/providerAdapters.test.mjs",
+    "src/services/providerAdapters/providerAdaptersBudget.test.mjs",
+    "src/services/providerAdapters/providerAdaptersFailover.test.mjs",
+    "src/services/providerAdapters/providerAdaptersLoop.test.mjs",
+    "src/services/serialHexFormatter.test.mjs",
+    "src/services/serialPlotterParser.test.mjs",
+    "src/services/settingsStore.test.mjs",
+    "src/services/sourceControlState.test.mjs",
+    "src/services/themeHelpers.test.mjs",
+    "src/services/ui/chatMessageModel.test.mjs",
+    "src/services/ui/consoleSearch.test.mjs",
+    "src/services/ui/consoleViewport.test.mjs",
+    "src/services/ui/copilotSessions.test.mjs",
+    "src/services/ui/copilotStreamReducer.test.mjs",
+    "src/services/ui/fileTabs.test.mjs",
+    "src/services/ui/gitStatusModel.test.mjs",
+    "src/services/ui/logBuffer.test.mjs",
+    "src/services/ui/providerForm.test.mjs",
+    "src/services/ui/settingsForm.test.mjs",
+    "src/services/uiInternals.test.mjs",
+    "src/services/updatePolicy.test.mjs",
+    "src/services/updateService.test.mjs"
+  ],
+  "sizeAllowlist": [
+    {
+      "path": "src-tauri/tests/hil_phase1.rs",
+      "reason": "Hardware-in-loop harness (hardware-hil gated)"
+    },
+    {
+      "path": "src-tauri/tests/hil_phase2.rs",
+      "reason": "Hardware-in-loop harness (hardware-hil gated)"
+    },
+    {
+      "path": "src/services/agentEvals.test.mjs",
+      "reason": "Cohesive fixture+bridge test harness (disposition K in master index; Phase 05)"
+    }
+  ],
+  "duplicateAllowlist": [],
+  "sizeLedger": [
+    {
+      "path": "src/services/agentEvals.test.mjs",
+      "loc": 702,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/tests/hil_phase2.rs",
+      "loc": 625,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/engine/process.rs",
+      "loc": 600,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/commands/build.rs",
+      "loc": 594,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/engine/toolchain/sketch_layout.rs",
+      "loc": 593,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/engine/uninstall/mod.rs",
+      "loc": 576,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/engine/git/checkpoint.rs",
+      "loc": 575,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/engine/diagnostics.rs",
+      "loc": 565,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/engine/policy.rs",
+      "loc": 550,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/tests/hil_phase1.rs",
+      "loc": 546,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/engine/serial/win_serial.rs",
+      "loc": 536,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_trace.rs",
+      "loc": 524,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/engine/platform.rs",
+      "loc": 582,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src-tauri/src/engine/toolchain/runner/tests.rs",
+      "loc": 571,
+      "disposition": "K",
+      "phase": "08"
+    },
+    {
+      "path": "src-tauri/src/engine/toolchain/state.rs",
+      "loc": 585,
+      "disposition": "K",
+      "phase": "08"
+    },
+    {
+      "path": "src-tauri/src/engine/toolchain/boards/engine.rs",
+      "loc": 532,
+      "disposition": "K",
+      "phase": "08"
+    },
+    {
+      "path": "src-tauri/src/engine/library_manager/tests.rs",
+      "loc": 520,
+      "disposition": "K",
+      "phase": "08"
+    },
+    {
+      "path": "src/components/BoardsDrawer.tsx",
+      "loc": 509,
+      "disposition": "K",
+      "phase": "09"
+    },
+    {
+      "path": "src/services/aiConfigStore.ts",
+      "loc": 501,
+      "disposition": "K",
+      "phase": "09"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.npm/
+*.log
+.playwright-mcp/
+*.tmp
+*.bak
+__pycache__/
+*.py[cod]
+
+# Local Workspace & Promo Video (ignored)
+local/
+
+# Rust / Tauri
+target/
+src-tauri/target/
+release/
+src-tauri/binaries/arduino-cli-*
+src-tauri/binaries/ccache-*
+src-tauri/resources/starter-libs/*.zip
+
+# Environment / Secrets & Keys
+.env
+.env.local
+.env.*
+!.env.example
+*.local
+*.key
+*.pem
+*.p12
+*.pfx
+minisign.key
+mirror_assets/

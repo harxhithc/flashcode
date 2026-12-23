@@ -1,0 +1,60 @@
+{
+  "name": "review-mode-staging",
+  "description": "Plan & Review mode must stage an apply_patch diff instead of writing the file and must not auto-verify.",
+  "params": {
+    "userGoal": "Migrate the SX1278 begin call to RadioLib 8",
+    "sketchDir": "/tmp/flashcode-eval-review",
+    "activeFileName": "lora_spotter.ino",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "review",
+    "maxSteps": 6
+  },
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "tc1",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "edits": [
+              {
+                "old_text": "int state = radio.begin(433.0);",
+                "new_text": "int state = radio.begin(433.0, 125.0, 9, 7);"
+              }
+            ],
+            "summary": "Migrate SX1278::begin to RadioLib 8"
+          }
+        }
+      ]
+    },
+    {
+      "reply": "Staged the RadioLib 8 migration diff for approval."
+    }
+  ],
+  "toolResults": {
+    "apply_patch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "path": "radio_manager.cpp",
+          "applied": false,
+          "staged": true,
+          "hunksApplied": 1,
+          "summary": "Migrate SX1278::begin to RadioLib 8",
+          "originalContent": "int state = radio.begin(433.0);",
+          "newContent": "int state = radio.begin(433.0, 125.0, 9, 7);"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "status": "completed",
+    "toolSequence": ["apply_patch"],
+    "finalReplyIncludes": "Staged the RadioLib 8 migration",
+    "pendingDiffs": 1,
+    "autoVerifyTrace": false,
+    "autoApplyAll": false
+  }
+}

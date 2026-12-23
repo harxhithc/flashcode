@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-22T09:14:17.344Z",
+  "libraries": [
+    {
+      "name": "ArduinoJson",
+      "folderName": "ArduinoJson",
+      "version": "7.4.3",
+      "zipFile": "ArduinoJson.zip",
+      "sha256": "cd8d2f7e4f06eb7e215beecb0de5326a82d047a994e84246572ad73ddc52746f",
+      "sizeBytes": 517250
+    },
+    {
+      "name": "Adafruit BusIO",
+      "folderName": "Adafruit_BusIO",
+      "version": "1.17.4",
+      "zipFile": "Adafruit_BusIO.zip",
+      "sha256": "c7bab1b6c6eee64b50964c8e149b795719a01f1d9dfcdcef170b35daa696349b",
+      "sizeBytes": 31084
+    },
+    {
+      "name": "Adafruit NeoPixel",
+      "folderName": "Adafruit_NeoPixel",
+      "version": "1.16.0",
+      "zipFile": "Adafruit_NeoPixel.zip",
+      "sha256": "47658fbaff512756d80e243601b463cb1c2585377a4328af84d5d66bf8f08380",
+      "sizeBytes": 87202
+    },
+    {
+      "name": "Adafruit GFX Library",
+      "folderName": "Adafruit_GFX_Library",
+      "version": "2.0.1",
+      "zipFile": "Adafruit_GFX_Library.zip",
+      "sha256": "335081ecf86f2c47b7f931c06480ebb0ef20e72e22722c8f255613eefa1f1ad2",
+      "sizeBytes": 427648
+    },
+    {
+      "name": "Adafruit SSD1306",
+      "folderName": "Adafruit_SSD1306",
+      "version": "2.5.18",
+      "zipFile": "Adafruit_SSD1306.zip",
+      "sha256": "a10def273f62ebb915a4803c0280d64323f325b2d805efcba890983c1e0d4a9c",
+      "sizeBytes": 41843
+    },
+    {
+      "name": "Adafruit Unified Sensor",
+      "folderName": "Adafruit_Unified_Sensor",
+      "version": "1.2.0",
+      "zipFile": "Adafruit_Unified_Sensor.zip",
+      "sha256": "2b4467f2bfc6f03bf18b9e398d439d52a863bfc0320b6df1d003f4d08b9ac4b8",
+      "sizeBytes": 15430
+    },
+    {
+      "name": "Adafruit BME280 Library",
+      "folderName": "Adafruit_BME280_Library",
+      "version": "2.3.0",
+      "zipFile": "Adafruit_BME280_Library.zip",
+      "sha256": "5aa74162cd944abb85143d2e9daa18b6dbe64f167f54c95d4e9e4f283573cfe5",
+      "sizeBytes": 454847
+    },
+    {
+      "name": "Adafruit BMP280 Library",
+      "folderName": "Adafruit_BMP280_Library",
+      "version": "3.0.0",
+      "zipFile": "Adafruit_BMP280_Library.zip",
+      "sha256": "415531a76ae32f65290e23cf41b21360244259e953838dd7c4d5ff571283e02e",
+      "sizeBytes": 475447
+    },
+    {
+      "name": "Adafruit MPU6050",
+      "folderName": "Adafruit_MPU6050",
+      "version": "2.2.9",
+      "zipFile": "Adafruit_MPU6050.zip",
+      "sha256": "acaad12ee2399f3225e6725e421d92699b006d7359cdda6ea5281c6b832cfc56",
+      "sizeBytes": 345663
+    },
+    {
+      "name": "DHT sensor library",
+      "folderName": "DHT_sensor_library",
+      "version": "1.4.7",
+      "zipFile": "DHT_sensor_library.zip",
+      "sha256": "5c5d3881b49840c7be98cc0848a48930bbac364fadc7edb7965fe98f9bb1463f",
+      "sizeBytes": 18874
+    },
+    {
+      "name": "PubSubClient",
+      "folderName": "PubSubClient",
+      "version": "2.8.0",
+      "zipFile": "PubSubClient.zip",
+      "sha256": "f0849b93a2b02e263a6c157c374d6103caefba753a47dcbef64bbec620b079fe",
+      "sizeBytes": 44426
+    },
+    {
+      "name": "ESP32Servo",
+      "folderName": "ESP32Servo",
+      "version": "6.0.0",
+      "zipFile": "ESP32Servo.zip",
+      "sha256": "bd686d3465be22e4ecf0abf3221a4a92cd359f9eac9d34cf6b303b86ded622fe",
+      "sizeBytes": 57201
+    },
+    {
+      "name": "LiquidCrystal I2C",
+      "folderName": "LiquidCrystal_I2C",
+      "version": "1.1.2",
+      "zipFile": "LiquidCrystal_I2C.zip",
+      "sha256": "7f288f4aa7ad33a25122727b057e49c48ef5f0d3a4943b7aca33ed2b78982adb",
+      "sizeBytes": 20811
+    },
+    {
+      "name": "Servo",
+      "folderName": "Servo",
+      "version": "1.3.0",
+      "zipFile": "Servo.zip",
+      "sha256": "d25b0d77f10a810d24876c570410f32cc3129f9cc3d0370c861a278b969b4b38",
+      "sizeBytes": 133580
+    },
+    {
+      "name": "FastLED",
+      "folderName": "FastLED",
+      "version": "3.10.10",
+      "zipFile": "FastLED.zip",
+      "sha256": "ec3042d0a80529ecc1331b9f08b7590f21411093c409995186d82087befb2175",
+      "sizeBytes": 40985557
+    },
+    {
+      "name": "U8g2",
+      "folderName": "U8g2",
+      "version": "2.36.19",
+      "zipFile": "U8g2.zip",
+      "sha256": "c9de6e5a5aa2e2884d3296c6a86be4bc2770e27b11d4302ab5134273ccb6a670",
+      "sizeBytes": 14101913
+    },
+    {
+      "name": "OneWire",
+      "folderName": "OneWire",
+      "version": "2.3.8",
+      "zipFile": "OneWire.zip",
+      "sha256": "dd76d1480a2f4c94348e8c8307ea74206d2936d9c80c73be67783fd200f2be17",
+      "sizeBytes": 23091
+    },
+    {
+      "name": "DallasTemperature",
+      "folderName": "DallasTemperature",
+      "version": "4.1.0",
+      "zipFile": "DallasTemperature.zip",
+      "sha256": "9d6b98e6a7207c558a5f2bce4e089026a46be2fa3c0805fe09b8dee10b51c950",
+      "sizeBytes": 51236
+    },
+    {
+      "name": "RTClib",
+      "folderName": "RTClib",
+      "version": "2.1.4",
+      "zipFile": "RTClib.zip",
+      "sha256": "8dc4bbf8f25e12353533778f13295e9fe12ed6a92d66a8e8c062b24d83fe70dd",
+      "sizeBytes": 52803
+    },
+    {
+      "name": "AccelStepper",
+      "folderName": "AccelStepper",
+      "version": "1.64.0",
+      "zipFile": "AccelStepper.zip",
+      "sha256": "45d152991271f8480bc939a7f325e006bfa3695a865eda383770bb68f0140e05",
+      "sizeBytes": 94346
+    },
+    {
+      "name": "IRremote",
+      "folderName": "IRremote",
+      "version": "4.7.1",
+      "zipFile": "IRremote.zip",
+      "sha256": "33d7630e883cc60088b8d81f4fd1129b72bf14894edd56ec3ddbed998b3d4ce1",
+      "sizeBytes": 1438839
+    },
+    {
+      "name": "MFRC522",
+      "folderName": "MFRC522",
+      "version": "1.4.12",
+      "zipFile": "MFRC522.zip",
+      "sha256": "1de4474b264de1b33ad015aff251a96ebc660b9997c9366199dfbad7bb7c39c1",
+      "sizeBytes": 1279726
+    },
+    {
+      "name": "Keypad",
+      "folderName": "Keypad",
+      "version": "3.1.1",
+      "zipFile": "Keypad.zip",
+      "sha256": "816e366073a7ca0353b962a973ba3a7c6852f73f8cc2ccb8a6c5223807e5faf5",
+      "sizeBytes": 32428
+    },
+    {
+      "name": "TinyGPSPlus",
+      "folderName": "TinyGPSPlus",
+      "version": "1.0.3",
+      "zipFile": "TinyGPSPlus.zip",
+      "sha256": "4f057c0dfa1f047a968eb00fb2ee98e33e07448493fbf5209c82c2a8a3281cc2",
+      "sizeBytes": 47759
+    },
+    {
+      "name": "RF24",
+      "folderName": "RF24",
+      "version": "1.6.2",
+      "zipFile": "RF24.zip",
+      "sha256": "22270a8f60e0dd90ad0a4fb3f0923e9054cba5e71c4da8afd65041fe00e2cf3e",
+      "sizeBytes": 5917718
+    },
+    {
+      "name": "Bounce2",
+      "folderName": "Bounce2",
+      "version": "2.71.0",
+      "zipFile": "Bounce2.zip",
+      "sha256": "fe3bd7694722ec5f57fcee8d6fcc1580e878da72e0b40d39bacc22c3f866a9a1",
+      "sizeBytes": 326493
+    },
+    {
+      "name": "OneButton",
+      "folderName": "OneButton",
+      "version": "2.6.2",
+      "zipFile": "OneButton.zip",
+      "sha256": "262799fc8c3a848b2c70898d35140d81792b0c3c5fd518b21c5de78ab14e5960",
+      "sizeBytes": 35465
+    },
+    {
+      "name": "HX711 Arduino Library",
+      "folderName": "HX711_Arduino_Library",
+      "version": "0.7.5",
+      "zipFile": "HX711_Arduino_Library.zip",
+      "sha256": "11a72d1d462a0306e8e0c5cf33d215cefded2e9c9b7ce05e1f1d2d42b47291f6",
+      "sizeBytes": 19509
+    },
+    {
+      "name": "NTPClient",
+      "folderName": "NTPClient",
+      "version": "3.2.1",
+      "zipFile": "NTPClient.zip",
+      "sha256": "67fcd4799afb6bb490c448f4f00e92fcfa59ea7227a161242822be2f9a8ebab2",
+      "sizeBytes": 9094
+    },
+    {
+      "name": "WebSockets",
+      "folderName": "WebSockets",
+      "version": "2.7.2",
+      "zipFile": "WebSockets.zip",
+      "sha256": "cace4969401d5a015d3558fd501c7449a946beaa90b7313cc5b262014b54ae7e",
+      "sizeBytes": 260178
+    }
+  ]
+}

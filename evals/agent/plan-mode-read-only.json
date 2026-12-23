@@ -1,0 +1,38 @@
+{
+  "name": "plan-mode-read-only",
+  "description": "Plan mode is read-only: file-mutating tool calls are rejected, the deterministic planner runs, and the run still ends with a usable plan.",
+  "params": {
+    "userGoal": "Migrate SX1278 to RadioLib 8\n## 1. Exact Diagnostics\nradio_manager.cpp:12:5: error: no matching function for call to 'SX1278::begin(int)'\nwiring.cpp:40:1: error: 'class SX1278' has no member named 'setPacketReceivedAction'",
+    "sketchDir": "/tmp/flashcode-eval-plan-mode",
+    "activeFileName": "radio_manager.cpp",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "plan",
+    "maxSteps": 4
+  },
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "p1",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "edits": [{ "old_text": "radio.begin(433.0);", "new_text": "radio.begin(cfg);" }],
+            "summary": "Pass ConfigLoRa_t"
+          }
+        }
+      ]
+    },
+    {
+      "reply": "Plan: patch radio_manager.cpp with ConfigLoRa_t, replace setPacketReceivedAction in wiring.cpp with setIrqAction, then compile."
+    }
+  ],
+  "toolResults": {},
+  "expect": {
+    "status": "completed",
+    "finalReplyIncludesAll": ["Plan:", "ConfigLoRa_t", "setIrqAction"],
+    "filesChanged": [],
+    "pendingDiffs": 0,
+    "stepsUsedAtMost": 4
+  }
+}

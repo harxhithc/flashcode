@@ -1,0 +1,25 @@
+FlashCode IDE
+Copyright 2026 harxhithc and FlashCode Contributors
+
+Dual Licensing Structure (Open-Core Single Repository):
+1. Core Workbench (`Apache-2.0`):
+   Unless explicitly marked otherwise, FlashCode IDE source files are licensed
+   under the Apache License, Version 2.0 (see `LICENSE`). Compiling with
+   `cargo build --no-default-features` yields a 100% Apache-2.0 Community build.
+
+2. Proprietary AI & Datasheet Engine (`LICENSE-PROPRIETARY`):
+   Source files explicitly marked with
+   `SPDX-License-Identifier: LicenseRef-FlashCode-Proprietary` (autonomous
+   ReAct agent harness and datasheet PDF/DOCX RAG engine) are governed by
+   `LICENSE-PROPRIETARY` (All Commercial Rights Reserved; free for individual,
+   hobbyist, student, and non-commercial use).
+
+Third-Party Components & External Tools Notice:
+- FlashCode IDE incorporates permissively licensed Rust crates and npm packages,
+  enumerated in THIRD_PARTY_LICENSES.txt generated during release builds.
+- Unmodified sidecar executables (`arduino-cli` and `ccache`) are packaged as
+  independent OS child processes ("mere aggregation"); see
+  `src-tauri/resources/THIRD_PARTY_SIDECAR_NOTICES.txt` for notices and source links.
+- Hardware compiler toolchains (`avr-gcc`, `xtensa-esp-elf-gcc`, `avrdude`,
+  `esptool`, `clangd`, and `git`) are invoked strictly as independent OS child
+  processes over standard inter-process communication. See COMPLIANCE.md for details.

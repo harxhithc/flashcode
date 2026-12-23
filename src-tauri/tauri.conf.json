@@ -1,0 +1,83 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "FlashCode",
+  "version": "0.1.0",
+  "identifier": "com.flashcode.ide",
+  "build": {
+    "beforeDevCommand": "pnpm prepare:sidecars && pnpm prepare:starter-libs && pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm prepare:sidecars && pnpm prepare:starter-libs && pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "FlashCode IDE",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 960,
+        "minHeight": 600,
+        "decorations": true,
+        "transparent": false,
+        "fullscreen": false,
+        "resizable": true,
+        "maximized": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "license": "Apache-2.0",
+    "licenseFile": "../LICENSE",
+    "createUpdaterArtifacts": true,
+    "category": "DeveloperTool",
+    "externalBin": [
+      "binaries/arduino-cli",
+      "binaries/ccache"
+    ],
+    "resources": [
+      "resources/starter-libs/*",
+      "resources/THIRD_PARTY_SIDECAR_NOTICES.txt"
+    ],
+    "targets": [
+      "nsis",
+      "appimage",
+      "deb"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/256x256.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/64x64.png",
+      "icons/32x32.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": {
+        "postInstallScript": "linux/postinst",
+        "postRemoveScript": "linux/postrm"
+      }
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE3OEREMjAyMEQ0MTQ5MTgKUldRWVNVRU5BdEtORitFZ1E4VGZsUDdrU3oySFFqcWYwaWFDQ3MwUHRsWVBYR2Y3SmNoNGNFd2QK",
+      "endpoints": [
+        "https://github.com/harxhithc/flashcode/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

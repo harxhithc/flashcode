@@ -1,0 +1,62 @@
+FlashCode IDE — Proprietary Source-Available License
+Version 1.0 — Copyright (c) 2026 harxhithc. All Rights Reserved.
+
+1. Scope
+This license ("Proprietary License") applies strictly to the proprietary
+source files, modules, and compiled `--features proprietary` capabilities of
+FlashCode IDE marked with:
+
+    SPDX-License-Identifier: LicenseRef-FlashCode-Proprietary
+
+including, without limitation (see `scripts/proprietary-files.json` for the complete file-level manifest):
+- Autonomous Agent Harness & Guardrails:
+  - src-tauri/src/engine/agent_tools/
+  - src/services/agent/
+  - src/components/ai/agentResponseParser.ts
+  - src/components/ai/agentVerifyHelper.ts
+  - src/components/ai/AgentStepTimeline.tsx
+- Multimodal Datasheet & Document RAG Engine:
+  - src-tauri/src/engine/attachments/
+  - src/services/attachmentHelpers.ts
+  - src/services/attachments/
+  - src/components/ai/useAgentAttachments.ts
+
+All other files in this repository not marked with
+`SPDX-License-Identifier: LicenseRef-FlashCode-Proprietary` remain licensed
+under the Apache License, Version 2.0 (see `LICENSE`).
+
+2. Free Personal, Educational & Evaluation Grant
+Subject to the restrictions in Section 3, the Copyright Holder grants you
+(an individual developer, student, hobbyist, educator, or non-commercial
+researcher) a royalty-free, non-exclusive license to view, compile, and execute
+these proprietary files as part of FlashCode IDE on your personal or
+academic workstations with zero advertisements and zero usage fees, including
+with your own Bring-Your-Own-Key (BYOK) AI providers or local Ollama models.
+
+3. Commercial & Redistribution Restrictions (All Rights Reserved)
+Except as expressly authorized in writing by the Copyright Holder (harxhithc
+or successors/assignees) under a separate signed Commercial License or
+Asset/IP Purchase Agreement, you may NOT:
+(a) Deploy, bundle, or operate the Proprietary Files or binaries built with
+    `--features proprietary` across a commercial company, enterprise hardware
+    team, or multi-seat engineering organization for production work;
+(b) Host, wrap, sublicense, sell, rent, lease, or offer the Proprietary Files
+    or their capabilities as a hosted SaaS, API, or managed IDE service;
+(c) Copy, fork, rebrand, or incorporate the Proprietary Files into a competing
+    commercial product, hardware SDK bundle, or derivative proprietary IDE; or
+(d) Remove or alter copyright, attribution, or license notices in these files.
+
+4. Pure Apache-2.0 Community Build
+To build and distribute a 100% Apache-2.0 open-source binary containing zero
+Proprietary Files from this repository, compile without default proprietary
+features:
+
+    cargo build --manifest-path src-tauri/Cargo.toml --no-default-features
+
+5. Disclaimer of Warranty
+THE PROPRIETARY FILES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+For commercial licensing, enterprise OEM bundles, or acquisition inquiries:
+Contact the maintainer via https://github.com/harxhithc/flashcode.

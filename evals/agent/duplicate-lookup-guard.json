@@ -1,0 +1,40 @@
+{
+  "name": "duplicate-lookup-no-progress-guard",
+  "description": "Repeated identical read-only lookups must be skipped and eventually stop the run with no_progress instead of burning the whole step budget.",
+  "params": {
+    "userGoal": "Find why the sketch does not compile",
+    "sketchDir": "/tmp/flashcode-eval-loop",
+    "activeFileName": "sketch.ino",
+    "fqbn": "arduino:avr:uno",
+    "autonomyMode": "auto",
+    "maxSteps": 12
+  },
+  "turns": [
+    { "toolCalls": [{ "id": "tc1", "name": "read_file", "arguments": { "path": "sketch.ino" } }] },
+    { "toolCalls": [{ "id": "tc2", "name": "read_file", "arguments": { "path": "sketch.ino" } }] },
+    { "toolCalls": [{ "id": "tc3", "name": "read_file", "arguments": { "path": "sketch.ino" } }] },
+    { "toolCalls": [{ "id": "tc4", "name": "read_file", "arguments": { "path": "sketch.ino" } }] },
+    { "toolCalls": [{ "id": "tc5", "name": "read_file", "arguments": { "path": "sketch.ino" } }] },
+    { "toolCalls": [{ "id": "tc6", "name": "read_file", "arguments": { "path": "sketch.ino" } }] },
+    { "toolCalls": [{ "id": "tc7", "name": "read_file", "arguments": { "path": "sketch.ino" } }] },
+    { "toolCalls": [{ "id": "tc8", "name": "read_file", "arguments": { "path": "sketch.ino" } }] }
+  ],
+  "toolResults": {
+    "read_file": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "path": "sketch.ino",
+          "content": "void setup() { pinMode(13, OUTPUT); }\nvoid loop() {}"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "status": "no_progress",
+    "toolSequence": ["read_file"],
+    "finalReplyIncludes": "Stopped early",
+    "duplicateSkips": 6,
+    "pendingDiffs": 0
+  }
+}

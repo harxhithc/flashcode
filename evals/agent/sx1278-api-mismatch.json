@@ -1,0 +1,98 @@
+{
+  "name": "sx1278-api-mismatch-auto-repair",
+  "description": "Resolve a RadioLib SX1278::begin signature mismatch with diagnostics + apply_patch, then auto-verify the build.",
+  "params": {
+    "userGoal": "Fix the SX1278::begin compile error in radio_manager.cpp",
+    "sketchDir": "/tmp/flashcode-eval-lora",
+    "activeFileName": "lora_spotter.ino",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "auto",
+    "maxSteps": 8
+  },
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "tc1",
+          "name": "get_compile_diagnostics",
+          "arguments": { "max_diagnostics": 5 }
+        }
+      ]
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "tc2",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "edits": [
+              {
+                "old_text": "int state = radio.begin(868.0, 125.0, 9, 7, 0x12, 10, 8);",
+                "new_text": "int state = radio.begin(868.0, 125.0, 9, 7, 0x12, 10, 8);"
+              }
+            ],
+            "summary": "Migrate SX1278::begin to the RadioLib 8 signature"
+          }
+        }
+      ]
+    },
+    {
+      "reply": "Fixed the SX1278::begin call for RadioLib 8 and verified the build."
+    }
+  ],
+  "toolResults": {
+    "get_compile_diagnostics": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "file": "radio_manager.cpp",
+              "line": 3,
+              "column": 21,
+              "message": "no matching function for call to 'SX1278::begin'"
+            }
+          ]
+        }
+      }
+    ],
+    "apply_patch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "path": "radio_manager.cpp",
+          "applied": true,
+          "staged": false,
+          "hunksApplied": 1,
+          "summary": "Migrate SX1278::begin to the RadioLib 8 signature",
+          "originalContent": "int state = radio.begin(868.0, 125.0, 9, 7, 0x12, 10, 8);",
+          "newContent": "int state = radio.begin(868.0, 125.0, 9, 7, 0x12, 10, 8);"
+        }
+      }
+    ],
+    "compile_active_sketch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "stdoutTail": "Sketch uses 924 bytes",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "expect": {
+    "status": "completed",
+    "toolSequence": ["get_compile_diagnostics", "apply_patch", "compile_active_sketch"],
+    "finalReplyIncludes": "Fixed the SX1278::begin",
+    "pendingDiffs": 0,
+    "autoVerifyTrace": true,
+    "autoApplyAll": true,
+    "repairClass": "single_file",
+    "stepsUsedAtMost": 8
+  }
+}

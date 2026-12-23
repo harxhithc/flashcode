@@ -1,0 +1,88 @@
+{
+  "name": "groq-harmony-tool-history",
+  "description": "Groq gpt-oss-120b Harmony dialect: every outgoing tool result carries the originating tool name, and a multi-step tool loop completes with a valid pair-aware transcript.",
+  "provider": {
+    "id": "groq",
+    "model": "openai/gpt-oss-120b",
+    "baseUrl": "https://api.groq.com/openai/v1"
+  },
+  "params": {
+    "userGoal": "Fix the SX1278::begin compile error in radio_manager.cpp",
+    "sketchDir": "/tmp/flashcode-eval-groq-harmony",
+    "activeFileName": "radio_manager.cpp",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "auto",
+    "maxSteps": 6,
+    "capability": {
+      "protocolFamily": "openai",
+      "toolDialect": "groq_harmony",
+      "requiresToolResultName": true,
+      "maxTools": 32,
+      "schemaComplexity": "standard",
+      "supportsNativeTools": true,
+      "supportsVision": false,
+      "contextWindow": 131072,
+      "maxOutputTokens": 8192,
+      "smallModelMode": false,
+      "rateLimitProfile": "free_fast"
+    }
+  },
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "call_1",
+          "name": "read_file",
+          "arguments": { "path": "radio_manager.cpp" }
+        }
+      ]
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "call_2",
+          "name": "compile_active_sketch",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "reply": "Read radio_manager.cpp and verified the build with Groq Harmony tool history."
+    }
+  ],
+  "toolResults": {
+    "read_file": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "path": "radio_manager.cpp",
+          "startLine": 1,
+          "endLine": 5,
+          "content": "#include <RadioLib.h>\nvoid setupRadio() {\n  radio.begin(868.0);\n}\n"
+        }
+      }
+    ],
+    "compile_active_sketch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "stdoutTail": "Sketch uses 1024 bytes",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "expect": {
+    "status": "completed",
+    "toolSequence": ["read_file", "compile_active_sketch"],
+    "payloadCount": 3,
+    "toolResultNamesByPayload": [
+      [],
+      ["read_file"],
+      ["read_file", "compile_active_sketch"]
+    ],
+    "finalReplyIncludes": "Groq Harmony",
+    "pendingDiffs": 0
+  }
+}

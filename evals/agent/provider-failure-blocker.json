@@ -1,0 +1,28 @@
+{
+  "name": "provider-failure-blocker",
+  "description": "A provider error must surface the exact blocker and a next action instead of a generic chat reply.",
+  "params": {
+    "userGoal": "Fix the sketch",
+    "sketchDir": "/tmp/flashcode-eval-provider-failure",
+    "activeFileName": "sketch.ino",
+    "autonomyMode": "auto",
+    "maxSteps": 4
+  },
+  "turns": [
+    {
+      "ok": false,
+      "error": "HTTP 401 Unauthorized: invalid API key"
+    }
+  ],
+  "toolResults": {},
+  "expect": {
+    "status": "error",
+    "finalReplyIncludesAll": [
+      "**Blocker:** HTTP 401 Unauthorized: invalid API key",
+      "**Files changed:** None",
+      "**Next recommended action:**"
+    ],
+    "filesChanged": [],
+    "pendingDiffs": 0
+  }
+}

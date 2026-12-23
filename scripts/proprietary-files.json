@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "license": "LicenseRef-FlashCode-Proprietary",
+  "files": [
+    {
+      "path": "scripts/live-agent-eval/providers.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "scripts/live-agent-eval/runner.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "scripts/live-agent-eval/scenarios.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "scripts/live-agent-eval/summary.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "scripts/live-agent-eval/tools.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "scripts/liveAgentEval.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/bin/agent_eval_bridge.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/dispatch.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/envelope.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/library_api.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/library_examples.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/library_index.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/library_resolve.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/migration.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/misc_handlers.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/mod.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/patch.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/paths.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/read_handlers.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/handlers/search.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/mod.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/schemas.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/tests/dispatch.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/tests/envelope.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/tests/mod.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/agent_tools/tests/patch.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/attachments/ingest.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/attachments/mod.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/attachments/store.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/attachments/tests/benchmarks.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/attachments/tests/images.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/attachments/tests/mod.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/attachments/tests/pdf_docx.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/src/engine/attachments/tests/text_and_chunking.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/tests/agent_harness_phase4.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/tests/agent_harness_phase4/capabilities.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/tests/agent_harness_phase4/context.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src-tauri/tests/agent_harness_phase4/tools.rs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/components/ai/agentResponseParser.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/components/ai/AgentStepTimeline.tsx",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/components/ai/agentVerifyHelper.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/components/ai/useAgentAttachments.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/budget.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/compaction.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/envelope.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/formatting.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/heuristics.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loop/context.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loop/index.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loop/repair.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loop/setup.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loop/summary.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loop/toolBatch.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loop/toolGuards.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loop/toolSequential.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loop/turn.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loopCharacterization.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loopCore.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loopEnvelopes.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loopFastPath.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loopGuardrails.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loopModes.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loopRecovery.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/loopVerification.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/prompts.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/testUtils.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/toolExecution.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/toolOutput.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/toolPolicy.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/toolPolicy.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/transcript.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/transcript.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/turnHeuristics.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/types.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/xmlToolCalls.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agent/xmlToolCalls.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentEvals.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentMetrics.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentMetrics.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentProgress.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentProgress/hashing.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentProgress/semanticLookup.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentProgress/summaries.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentProgress/tracker.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentProgress/trackerEval.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentProgress/types.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentProgress/workingMemory.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentSubagents.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/agentSubagents.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/attachmentHelpers.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/attachments/chunks.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/attachments/ingestion.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/attachments/limits.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/attachments/payload.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/attachments/payload.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/dependencyQueue.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/budget.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/capabilities.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/capabilitiesCloud.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/capabilitiesLocal.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/detection.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/failover.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/switchTargets.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/toolSelection.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/transcript.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/types.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/providerAdapters/validation.ts",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    },
+    {
+      "path": "src/services/uiInternals.test.mjs",
+      "header": "LicenseRef-FlashCode-Proprietary"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "name": "phase3-library-migration-tools",
+  "description": "When preflight is absent, the agent uses library_migration and library_api to discover setIrqAction and ConfigLoRa_t fields, then applies a targeted patch and verifies compilation.",
+  "params": {
+    "userGoal": "Fix RadioLib 7 to 8 compilation errors in radio_manager.cpp.",
+    "sketchDir": "/tmp/flashcode-eval-phase3-migration",
+    "activeFileName": "radio_manager.cpp",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "auto",
+    "maxSteps": 8
+  },
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "t1_mig",
+          "name": "library_migration",
+          "arguments": {
+            "library": "RadioLib",
+            "symbol": "SX1278::setPacketReceivedAction",
+            "from_version": "7.1.2"
+          }
+        },
+        {
+          "id": "t1_api",
+          "name": "library_api",
+          "arguments": {
+            "library": "RadioLib",
+            "class_name": "SX1278",
+            "symbol": "begin"
+          }
+        }
+      ]
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "t2_patch",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "edits": [
+              {
+                "old_text": "  int state = radio.begin(868.0, 125.0, 9, 7, 0x12, 10, 8);\n  radio.setPacketReceivedAction(onRx);",
+                "new_text": "  ConfigLoRa_t cfg;\n  cfg.freq = 868.0;\n  int state = radio.begin(cfg);\n  radio.setIrqAction(onRx);"
+              }
+            ],
+            "summary": "Migrate to ConfigLoRa_t and setIrqAction"
+          }
+        }
+      ]
+    },
+    {
+      "reply": "Updated radio_manager.cpp to pass ConfigLoRa_t to SX1278::begin and use setIrqAction, and verified compilation passes."
+    }
+  ],
+  "toolResults": {
+    "library_migration": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "library": "RadioLib",
+          "installedVersion": "8.0.0",
+          "replacements": [
+            {
+              "removedSymbol": "setPacketReceivedAction",
+              "className": "SX1278",
+              "replacement": "setIrqAction",
+              "signature": "void setIrqAction(void (*func)(void));"
+            }
+          ]
+        }
+      }
+    ],
+    "library_api": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "library": "RadioLib",
+          "version": "8.0.0",
+          "methods": [
+            {
+              "class": "SX1278",
+              "symbol": "begin",
+              "signature": "int16_t begin(const ConfigLoRa_t& cfg);"
+            }
+          ],
+          "dependentTypes": [
+            {
+              "name": "ConfigLoRa_t",
+              "fields": [
+                { "name": "freq", "fieldType": "float", "defaultValue": "434.0" },
+                { "name": "bw", "fieldType": "float", "defaultValue": "125.0" }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "apply_patch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "path": "radio_manager.cpp",
+          "applied": true,
+          "staged": false,
+          "hunksApplied": 1,
+          "summary": "Migrate to ConfigLoRa_t and setIrqAction",
+          "originalContent": "  int state = radio.begin(868.0, 125.0, 9, 7, 0x12, 10, 8);\n  radio.setPacketReceivedAction(onRx);",
+          "newContent": "  ConfigLoRa_t cfg;\n  cfg.freq = 868.0;\n  int state = radio.begin(cfg);\n  radio.setIrqAction(onRx);"
+        }
+      }
+    ],
+    "compile_active_sketch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "stdoutTail": "Sketch uses 1024 bytes",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "expect": {
+    "status": "completed",
+    "toolSequence": ["library_migration", "library_api", "apply_patch", "compile_active_sketch"],
+    "patchArgsInclude": ["ConfigLoRa_t", "setIrqAction"],
+    "finalReplyIncludes": "setIrqAction",
+    "pendingDiffs": 0,
+    "autoVerifyTrace": true,
+    "autoApplyAll": true,
+    "filesChanged": ["radio_manager.cpp"],
+    "repairClass": "single_file",
+    "stepsUsedAtMost": 8
+  }
+}

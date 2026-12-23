@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <title>FlashCode IDE</title>
+    <script>
+      (function () {
+        try {
+          var mode = (localStorage.getItem("flashcode_theme_mode") || "dark").trim().toLowerCase();
+          var resolved = mode === "light" ? "light" : mode === "system" && window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark";
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.style.colorScheme = resolved;
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      :root {
+        --color-bg-canvas: #0F0F11;
+        --color-bg-surface: #141416;
+        --color-border-subtle: #27272A;
+        --color-text-primary: #F4F4F5;
+      }
+      :root[data-theme="light"] {
+        --color-bg-canvas: #F8FAFC;
+        --color-bg-surface: #F1F5F9;
+        --color-border-subtle: #E2E8F0;
+        --color-text-primary: #0F172A;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--color-bg-canvas);
+        color: var(--color-text-primary);
+        overflow: hidden;
+      }
+      .fc-shell,
+      .fc-editor {
+        background: var(--color-bg-canvas);
+      }
+      .fc-rail,
+      .fc-topbar,
+      .fc-tabbar,
+      .fc-console-bar,
+      .fc-statusbar {
+        background: var(--color-bg-surface);
+        border-color: var(--color-border-subtle);
+      }
+      .fc-gutter {
+        border-color: var(--color-border-subtle);
+      }
+      .fc-console {
+        background: var(--color-bg-canvas);
+        border-color: var(--color-border-subtle);
+      }
+      :root[data-theme="light"] .fc-sk {
+        background: linear-gradient(
+          90deg,
+          rgba(226, 232, 240, 0.7) 0%,
+          rgba(203, 213, 225, 0.9) 50%,
+          rgba(226, 232, 240, 0.7) 100%
+        );
+        background-size: 200% 100%;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        :root[data-theme="light"] .fc-sk {
+          background: rgba(203, 213, 225, 0.75);
+        }
+      }
+      @keyframes fc-sweep {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+      .fc-sk {
+        border-radius: 6px;
+        background: linear-gradient(
+          90deg,
+          rgba(39, 39, 42, 0.45) 0%,
+          rgba(63, 63, 70, 0.65) 50%,
+          rgba(39, 39, 42, 0.45) 100%
+        );
+        background-size: 200% 100%;
+        animation: fc-sweep 1.5s ease-in-out infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fc-sk {
+          animation: none;
+          background: rgba(39, 39, 42, 0.55);
+        }
+      }
+      .fc-shell {
+        display: flex;
+        width: 100%;
+        height: 100dvh;
+        box-sizing: border-box;
+      }
+      .fc-rail {
+        width: 56px;
+        border-right: 1px solid var(--color-border-subtle);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 0;
+        flex-shrink: 0;
+      }
+      .fc-rail-top {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .fc-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .fc-topbar {
+        height: 40px;
+        border-bottom: 1px solid var(--color-border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        flex-shrink: 0;
+      }
+      .fc-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .fc-tabbar {
+        height: 36px;
+        border-bottom: 1px solid var(--color-border-subtle);
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      .fc-editor {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+      }
+      .fc-gutter {
+        width: 48px;
+        border-right: 1px solid var(--color-border-subtle);
+        padding: 14px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+        box-sizing: border-box;
+      }
+      .fc-code {
+        flex: 1;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .fc-console {
+        height: 240px;
+        border-top: 1px solid var(--color-border-subtle);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+      .fc-console-bar {
+        height: 40px;
+        border-bottom: 1px solid var(--color-border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+      }
+      .fc-console-body {
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .fc-statusbar {
+        height: 24px;
+        border-top: 1px solid var(--color-border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body class="antialiased overflow-hidden">
+    <div id="root" class="h-dvh w-full flex flex-col">
+      <!-- Instant zero-JS boot skeleton replaced cleanly on SolidJS mount -->
+      <div class="fc-shell" role="status" aria-busy="true" aria-label="Loading FlashCode">
+        <aside class="fc-rail">
+          <div class="fc-rail-top">
+            <div class="fc-sk" style="width: 28px; height: 28px; border-radius: 6px; margin-bottom: 6px"></div>
+            <div class="fc-sk" style="width: 36px; height: 36px"></div>
+            <div class="fc-sk" style="width: 36px; height: 36px"></div>
+            <div class="fc-sk" style="width: 36px; height: 36px"></div>
+            <div class="fc-sk" style="width: 36px; height: 36px"></div>
+            <div class="fc-sk" style="width: 36px; height: 36px"></div>
+          </div>
+          <div class="fc-sk" style="width: 36px; height: 36px"></div>
+        </aside>
+        <div class="fc-main">
+          <header class="fc-topbar">
+            <div class="fc-row">
+              <div class="fc-sk" style="width: 52px; height: 26px"></div>
+              <div class="fc-sk" style="width: 68px; height: 26px"></div>
+              <div class="fc-sk" style="width: 74px; height: 26px"></div>
+              <div class="fc-sk" style="width: 112px; height: 26px"></div>
+              <div class="fc-sk" style="width: 116px; height: 26px"></div>
+            </div>
+            <div class="fc-row">
+              <div class="fc-sk" style="width: 96px; height: 26px"></div>
+              <div class="fc-sk" style="width: 112px; height: 26px"></div>
+              <div class="fc-sk" style="width: 28px; height: 26px"></div>
+            </div>
+          </header>
+          <div class="fc-tabbar">
+            <div class="fc-sk" style="width: 110px; height: 20px"></div>
+          </div>
+          <div class="fc-editor">
+            <div class="fc-gutter">
+              <div class="fc-sk" style="width: 12px; height: 12px"></div>
+              <div class="fc-sk" style="width: 12px; height: 12px"></div>
+              <div class="fc-sk" style="width: 12px; height: 12px"></div>
+              <div class="fc-sk" style="width: 12px; height: 12px"></div>
+              <div class="fc-sk" style="width: 12px; height: 12px"></div>
+              <div class="fc-sk" style="width: 12px; height: 12px"></div>
+            </div>
+            <div class="fc-code">
+              <div class="fc-sk" style="width: 180px; height: 14px"></div>
+              <div class="fc-sk" style="width: 270px; height: 14px"></div>
+              <div class="fc-sk" style="width: 210px; height: 14px"></div>
+              <div class="fc-sk" style="width: 96px; height: 14px; margin-top: 8px"></div>
+              <div class="fc-sk" style="width: 240px; height: 14px"></div>
+              <div class="fc-sk" style="width: 150px; height: 14px"></div>
+            </div>
+          </div>
+          <div class="fc-console">
+            <div class="fc-console-bar">
+              <div class="fc-row">
+                <div class="fc-sk" style="width: 138px; height: 26px"></div>
+                <div class="fc-sk" style="width: 64px; height: 26px"></div>
+                <div class="fc-sk" style="width: 180px; height: 26px"></div>
+              </div>
+              <div class="fc-row">
+                <div class="fc-sk" style="width: 96px; height: 26px"></div>
+                <div class="fc-sk" style="width: 96px; height: 26px"></div>
+              </div>
+            </div>
+            <div class="fc-console-body">
+              <div class="fc-sk" style="width: 260px; height: 12px"></div>
+              <div class="fc-sk" style="width: 190px; height: 12px"></div>
+            </div>
+          </div>
+          <footer class="fc-statusbar">
+            <div class="fc-sk" style="width: 140px; height: 12px"></div>
+            <div class="fc-sk" style="width: 120px; height: 12px"></div>
+          </footer>
+        </div>
+      </div>
+    </div>
+    <script src="/src/index.tsx" type="module"></script>
+  </body>
+</html>

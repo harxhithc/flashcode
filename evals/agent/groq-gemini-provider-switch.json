@@ -1,0 +1,133 @@
+{
+  "name": "groq-gemini-provider-switch",
+  "description": "Groq -> Gemini -> Groq mid-run provider switches preserve Gemini thought_signature, inject skip_thought_signature_validator on unsigned prior calls when targeting Gemini, and strip extra_content when targeting Groq.",
+  "provider": {
+    "id": "groq",
+    "model": "openai/gpt-oss-120b",
+    "baseUrl": "https://api.groq.com/openai/v1"
+  },
+  "params": {
+    "userGoal": "Fix RadioLib SX1278::begin in radio_manager.cpp and verify compile",
+    "sketchDir": "/tmp/flashcode-eval-groq-gemini-switch",
+    "activeFileName": "radio_manager.cpp",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "auto",
+    "maxSteps": 6
+  },
+  "turns": [
+    {
+      "providerId": "google",
+      "providerName": "Google Gemini",
+      "model": "gemini-3.8-flash",
+      "autoSwitchedFrom": "Groq",
+      "toolCalls": [
+        {
+          "id": "groq_c1",
+          "name": "read_file",
+          "arguments": { "path": "radio_manager.cpp", "start_line": 1, "end_line": 60 }
+        }
+      ]
+    },
+    {
+      "providerId": "groq",
+      "providerName": "Groq",
+      "model": "openai/gpt-oss-120b",
+      "autoSwitchedFrom": "Google Gemini",
+      "toolCalls": [
+        {
+          "id": "gem_c2",
+          "name": "library_api",
+          "arguments": { "library": "RadioLib", "class_name": "SX1278", "symbol": "begin" },
+          "extraContent": { "google": { "thought_signature": "opaque_gem_switch_sig_2" } }
+        }
+      ]
+    },
+    {
+      "providerId": "google",
+      "providerName": "Google Gemini",
+      "model": "gemini-3.8-flash",
+      "autoSwitchedFrom": "Groq",
+      "toolCalls": [
+        {
+          "id": "groq_c3",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "edits": [
+              {
+                "old_text": "radio.begin(433.0, 125.0, 9);",
+                "new_text": "ConfigLoRa_t cfg;\ncfg.freq = 433.0 * RADIOLIB_UNIT_MEGA;\nradio.begin(cfg);"
+              }
+            ],
+            "summary": "Migrate SX1278::begin to ConfigLoRa_t with Hz units"
+          }
+        }
+      ]
+    },
+    {
+      "providerId": "google",
+      "providerName": "Google Gemini",
+      "model": "gemini-3.8-flash",
+      "reply": "Updated radio_manager.cpp to pass ConfigLoRa_t with RADIOLIB_UNIT_MEGA and verified build passes."
+    }
+  ],
+  "toolResults": {
+    "read_file": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "path": "radio_manager.cpp",
+          "startLine": 1,
+          "endLine": 60,
+          "content": "#include \"radio_manager.h\"\nvoid setupRadio() { radio.begin(433.0, 125.0, 9); }"
+        }
+      }
+    ],
+    "library_api": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "library": "RadioLib",
+          "version": "8.0.0",
+          "methods": [
+            { "class": "SX1278", "symbol": "begin", "signature": "int16_t begin(const ConfigLoRa_t& cfg);" }
+          ],
+          "dependentTypes": [
+            {
+              "name": "ConfigLoRa_t",
+              "fields": [{ "name": "freq", "fieldType": "uint32_t", "defaultValue": "434.0 * RADIOLIB_UNIT_MEGA" }]
+            }
+          ]
+        }
+      }
+    ],
+    "apply_patch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "path": "radio_manager.cpp",
+          "applied": true,
+          "staged": false,
+          "hunksApplied": 1,
+          "summary": "Migrate SX1278::begin to ConfigLoRa_t with Hz units",
+          "originalContent": "radio.begin(433.0, 125.0, 9);",
+          "newContent": "ConfigLoRa_t cfg;\ncfg.freq = 433.0 * RADIOLIB_UNIT_MEGA;\nradio.begin(cfg);",
+          "verification": { "compiled": true, "success": true, "diagnostics": [] }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "repairClass": "single_file",
+    "status": "completed",
+    "pendingDiffs": 0,
+    "stepsUsedAtMost": 4,
+    "filesChanged": ["radio_manager.cpp"],
+    "geminiThoughtSignatures": [
+      "skip_thought_signature_validator",
+      "opaque_gem_switch_sig_2",
+      "skip_thought_signature_validator"
+    ]
+  }
+}

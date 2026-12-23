@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg-deep: var(--color-bg-deep);
+  --color-bg-canvas: var(--color-bg-canvas);
+  --color-bg-surface: var(--color-bg-surface);
+  --color-bg-elevated: var(--color-bg-elevated);
+  --color-bg-hover: var(--color-bg-hover);
+  --color-bg-active: var(--color-bg-active);
+
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-control: var(--color-border-control);
+  --color-border-strong: var(--color-border-strong);
+
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-placeholder: var(--color-text-placeholder);
+
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-fg: var(--color-accent-fg);
+  --color-accent-text: var(--color-accent-text);
+  --color-accent-tint: var(--color-accent-tint);
+
+  --color-success: var(--color-success);
+  --color-success-fg: var(--color-success-fg);
+  --color-success-text: var(--color-success-text);
+
+  --color-warning: var(--color-warning);
+  --color-warning-fg: var(--color-warning-fg);
+  --color-warning-text: var(--color-warning-text);
+
+  --color-danger: var(--color-danger);
+  --color-danger-fg: var(--color-danger-fg);
+  --color-danger-text: var(--color-danger-text);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --color-bg-deep: #09090B;
+    --color-bg-canvas: #0F0F11;
+    --color-bg-surface: #141416;
+    --color-bg-elevated: #18181B;
+    --color-bg-hover: #27272A;
+    --color-bg-active: #27272A;
+
+    --color-border-subtle: #27272A;
+    --color-border-control: #686873;
+    --color-border-strong: #3F3F46;
+
+    --color-text-primary: #F4F4F5;
+    --color-text-secondary: #D4D4D8;
+    --color-text-muted: #9E9EA9;
+    --color-text-placeholder: #90909A;
+
+    --color-accent: #00F0FF;
+    --color-accent-hover: #38F9D7;
+    --color-accent-fg: #09090B;
+    --color-accent-text: #00F0FF;
+    --color-accent-tint: rgba(0, 240, 255, 0.12);
+
+    --color-success: #10B981;
+    --color-success-fg: #052E16;
+    --color-success-text: #34D399;
+
+    --color-warning: #F59E0B;
+    --color-warning-fg: #09090B;
+    --color-warning-text: #FBBF24;
+
+    --color-danger: #EF4444;
+    --color-danger-fg: #FFFFFF;
+    --color-danger-text: #F87171;
+
+    --scrollbar-thumb: rgba(255, 255, 255, 0.14);
+    --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+    --scrollbar-track: transparent;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --color-bg-deep: #EEF2F6;
+    --color-bg-canvas: #F8FAFC;
+    --color-bg-surface: #F1F5F9;
+    --color-bg-elevated: #FFFFFF;
+    --color-bg-hover: #E2E8F0;
+    --color-bg-active: #E2E8F0;
+
+    --color-border-subtle: #E2E8F0;
+    --color-border-control: #64748B;
+    --color-border-strong: #CBD5E1;
+
+    --color-text-primary: #0F172A;
+    --color-text-secondary: #334155;
+    --color-text-muted: #475569;
+    --color-text-placeholder: #64748B;
+
+    --color-accent: #0369A1;
+    --color-accent-hover: #075985;
+    --color-accent-fg: #FFFFFF;
+    --color-accent-text: #0369A1;
+    --color-accent-tint: rgba(3, 105, 161, 0.10);
+
+    --color-success: #047857;
+    --color-success-fg: #FFFFFF;
+    --color-success-text: #047857;
+
+    --color-warning: #B45309;
+    --color-warning-fg: #FFFFFF;
+    --color-warning-text: #B45309;
+
+    --color-danger: #DC2626;
+    --color-danger-fg: #FFFFFF;
+    --color-danger-text: #B91C1C;
+
+    --scrollbar-thumb: rgba(15, 23, 42, 0.18);
+    --scrollbar-thumb-hover: rgba(15, 23, 42, 0.34);
+    --scrollbar-track: transparent;
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --scrollbar-thumb: rgba(255, 255, 255, 0.65);
+      --scrollbar-thumb-hover: #ffffff;
+    }
+
+    :root[data-theme="light"] {
+      --scrollbar-thumb: rgba(15, 23, 42, 0.72);
+      --scrollbar-thumb-hover: #000000;
+    }
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    overflow: hidden;
+  }
+
+  select {
+    color-scheme: inherit;
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+  }
+
+  select option {
+    background-color: var(--color-bg-elevated);
+    color: var(--color-text-primary);
+  }
+
+  /* Minimal, clean scrollbars (keep scrollbar-color/width off WebKit/Blink so ::-webkit-scrollbar stays active) */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: var(--scrollbar-track);
+    border: none;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: none;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", "Fira Code", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  }
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Smooth low-overhead skeleton shimmer respecting reduced-motion preferences */
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(39, 39, 42, 0.45) 0%,
+    rgba(63, 63, 70, 0.65) 50%,
+    rgba(39, 39, 42, 0.45) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.5s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(226, 232, 240, 0.7) 0%,
+    rgba(203, 213, 225, 0.9) 50%,
+    rgba(226, 232, 240, 0.7) 100%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: rgba(39, 39, 42, 0.55);
+  }
+  :root[data-theme="light"] .skeleton-shimmer {
+    background: rgba(203, 213, 225, 0.75);
+  }
+}
+
+/* Optical vertical centering for single-line UI labels next to icons without clipping ascenders */
+.ui-trim {
+  line-height: 1.35;
+  transform: translateY(0.5px);
+}
+
+/* Monaco Live Git Gutter Decorations */
+.git-gutter-added {
+  border-left: 3px solid #10B981;
+  margin-left: 3px;
+}
+
+.git-gutter-modified {
+  border-left: 3px solid #3B82F6;
+  margin-left: 3px;
+}
+
+.git-gutter-deleted {
+  width: 0 !important;
+  height: 0 !important;
+  margin-left: 2px;
+  margin-top: 6px;
+  border-left: 5px solid #EF4444;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+@keyframes git-progress-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.git-progress-bar {
+  width: 35%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .git-progress-bar {
+    animation: git-progress-slide 1.1s ease-in-out infinite;
+  }
+
+  .fc-popover-enter {
+    animation: fc-popover-in 150ms ease-out;
+  }
+}
+
+@keyframes fc-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.theme-switching * {
+  transition: none !important;
+}

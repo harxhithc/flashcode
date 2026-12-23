@@ -1,0 +1,72 @@
+{
+  "name": "completed-outcome-summary",
+  "description": "A successful patch + compile run must end with what changed, compile result, files changed, and the next action instead of a bare chat reply.",
+  "params": {
+    "userGoal": "Migrate SX1278 begin to RadioLib 8",
+    "sketchDir": "/tmp/flashcode-eval-completed-outcome",
+    "activeFileName": "radio_manager.cpp",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "auto",
+    "maxSteps": 4
+  },
+  "turns": [
+    {
+      "toolCalls": [
+        {
+          "id": "p1",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "edits": [
+              {
+                "old_text": "radio.begin(433.0);",
+                "new_text": "radio.begin(cfg);"
+              }
+            ],
+            "summary": "Pass ConfigLoRa_t"
+          }
+        }
+      ]
+    },
+    {
+      "reply": "Migrated the SX1278 begin call to the RadioLib 8 configuration struct."
+    }
+  ],
+  "toolResults": {
+    "apply_patch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "path": "radio_manager.cpp",
+          "applied": true,
+          "staged": false,
+          "summary": "Pass ConfigLoRa_t",
+          "originalContent": "radio.begin(433.0);",
+          "newContent": "radio.begin(cfg);",
+          "verification": {
+            "compiled": true,
+            "success": true,
+            "diagnostics": []
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "status": "completed",
+    "finalReplyIncludesAll": [
+      "Migrated the SX1278 begin call",
+      "**Outcome**",
+      "**What was fixed:** Updated radio_manager.cpp",
+      "**Compile result:** Passed",
+      "**Files changed:** radio_manager.cpp",
+      "**Verification:** Passed",
+      "**Next action:** Done — compile passed."
+    ],
+    "filesChanged": ["radio_manager.cpp"],
+    "pendingDiffs": 0,
+    "repairClass": "single_file",
+    "stepsUsedAtMost": 8
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "name": "unchanged-diagnostics-blocker",
+  "description": "Repeated compile failures with the exact same diagnostic hash stop after 3 unchanged diagnostics with a concrete blocker summary.",
+  "params": {
+    "userGoal": "Fix RadioLib compile error in radio_manager.cpp",
+    "sketchDir": "/tmp/flashcode-eval-unchanged-diag",
+    "activeFileName": "radio_manager.cpp",
+    "fqbn": "esp32:esp32:esp32",
+    "autonomyMode": "auto",
+    "maxSteps": 10
+  },
+  "turns": [
+    {
+      "toolCalls": [{ "id": "c1", "name": "compile_active_sketch", "arguments": {} }]
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "p1",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "edits": [{ "old_text": "radio.begin(433.0);", "new_text": "radio.begin(868.0);" }],
+            "summary": "Try 868 MHz"
+          }
+        }
+      ]
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "p2",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "edits": [{ "old_text": "radio.begin(868.0);", "new_text": "radio.begin(915.0);" }],
+            "summary": "Try 915 MHz"
+          }
+        }
+      ]
+    },
+    {
+      "toolCalls": [
+        {
+          "id": "p3",
+          "name": "apply_patch",
+          "arguments": {
+            "path": "radio_manager.cpp",
+            "edits": [{ "old_text": "radio.begin(915.0);", "new_text": "radio.begin(433.0);" }],
+            "summary": "Revert frequency"
+          }
+        }
+      ]
+    }
+  ],
+  "toolResults": {
+    "apply_patch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": true,
+          "path": "radio_manager.cpp",
+          "applied": true,
+          "staged": false,
+          "summary": "Updated radio.begin",
+          "originalContent": "radio.begin(433.0);",
+          "newContent": "radio.begin(868.0);"
+        }
+      }
+    ],
+    "compile_active_sketch": [
+      {
+        "toolSuccess": true,
+        "output": {
+          "success": false,
+          "stderr": "radio_manager.cpp:12:15: error: no matching function for call to 'SX1278::begin(float)'"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "status": "no_progress",
+    "finalReplyIncludes": "Files changed:** radio_manager.cpp",
+    "unchangedDiagnosticCount": 3,
+    "filesChanged": ["radio_manager.cpp"],
+    "loopBreakerActions": ["stop_unchanged_diagnostics"],
+    "pendingDiffs": 0
+  }
+}

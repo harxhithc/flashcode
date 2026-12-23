@@ -1,0 +1,24 @@
+FlashCode IDE — Bundled Sidecar & Starter Library Notices
+===========================================================
+
+FlashCode IDE bundles the following unmodified external CLI tools as independent
+OS child-process executables ("mere aggregation"), plus curated starter Arduino
+libraries extracted into the user's local Arduino sketchbook libraries folder.
+
+1. Arduino CLI (v1.6.0)
+   - License: GNU General Public License v3.0 (GPL-3.0-only)
+   - Upstream & Source Code: https://github.com/arduino/arduino-cli/tree/v1.6.0
+   - Interaction Boundary: Executed strictly as an independent OS child process
+     via CLI arguments and stdio pipes; never linked into FlashCode binaries.
+
+2. ccache (v4.14.4)
+   - License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
+   - Upstream & Source Code: https://github.com/ccache/ccache/tree/v4.14.4
+   - Interaction Boundary: Executed strictly as an independent OS child process
+     via compiler wrapper symlinks / CLI invocation.
+
+3. Starter Arduino Libraries (src-tauri/resources/starter-libs/)
+   - Each library ZIP is sourced verbatim from the official Arduino Library
+     Registry (https://downloads.arduino.cc/libraries/) with SHA-256 verification
+     and retains its respective upstream open-source license file inside its
+     extracted directory.
