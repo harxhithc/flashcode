@@ -6,7 +6,7 @@
 
   <p>
     <a href="https://github.com/harxhithc/flashcode/releases/latest">
-      <img src="https://img.shields.io/badge/release-v0.1.0-eab308?style=flat-square" alt="Release v0.1.0" />
+      <img src="https://img.shields.io/badge/release-v0.2.0-eab308?style=flat-square" alt="Release v0.2.0" />
     </a>
     <a href="LICENSE">
       <img src="https://img.shields.io/badge/license-Apache--2.0%20%2B%20Source--Available-27272a?style=flat-square" alt="License: Apache-2.0 + Source-Available" />
@@ -22,6 +22,7 @@
     <a href="#features">Features</a> ·
     <a href="#shortcuts">Shortcuts</a> ·
     <a href="#development">Development</a> ·
+    <a href="CHANGELOG.md">Changelog</a> ·
     <a href="#license">License</a> ·
     <a href="https://flashcodeide.com">Website</a>
   </p>

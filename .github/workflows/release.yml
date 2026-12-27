@@ -208,6 +208,18 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          python3 - "$VER" <<'PY'
+          import pathlib, re, sys
+          ver = sys.argv[1]
+          changelog = pathlib.Path("CHANGELOG.md")
+          text = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
+          pat = re.compile(rf"^## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=^## \[|\Z)", re.M | re.S)
+          m = pat.search(text)
+          body = m.group(1).strip() if m else f"FlashCode {ver} release. See CHANGELOG.md for details."
+          pathlib.Path("/tmp/release-notes.md").write_text(body + "\n", encoding="utf-8")
+          PY
           gh release upload "$TAG" THIRD_PARTY_LICENSES.txt --clobber
-          gh release edit "$TAG" --draft=false
+          gh release edit "$TAG" --notes-file /tmp/release-notes.md --draft=false
