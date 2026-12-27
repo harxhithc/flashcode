@@ -137,6 +137,7 @@ impl ToolchainEngine {
                 cancel,
                 state_key_path,
                 None,
+                bootstrap::CoreProvisionMode::InstallAndWait,
             )
             .await?;
         if let Some(save) = pending_save {
@@ -156,6 +157,7 @@ impl ToolchainEngine {
         cancel: ProcessCancel,
         state_key_path: Option<&Path>,
         explicit_state: Option<Arc<ToolchainRuntimeState>>,
+        core_mode: bootstrap::CoreProvisionMode,
     ) -> Result<
         (
             BuildResult,
@@ -165,6 +167,9 @@ impl ToolchainEngine {
         String,
     > {
         let start = Instant::now();
+        if cancel.is_cancelled() {
+            return Err("Operation cancelled by user.".to_string());
+        }
         let sanitize_span = perf_trace::SpanGuard::start("compile.sanitize_profile", "compile");
         let removed_profile = Self::sanitize_stale_sketch_profile(sketch_path, fqbn);
         sanitize_span.finish(json!({ "removed": removed_profile }));
@@ -205,10 +210,33 @@ impl ToolchainEngine {
             wait_span.finish(json!({ "waited": waited }));
         }
         let core_span = perf_trace::SpanGuard::start("compile.ensure_core", "compile");
-        let core_res =
-            bootstrap::ensure_core_for_fqbn(Arc::clone(&toolchain_state), fqbn, app, &cancel).await;
+        let core_res = match core_mode {
+            bootstrap::CoreProvisionMode::InstallAndWait => {
+                bootstrap::ensure_core_for_fqbn(Arc::clone(&toolchain_state), fqbn, app, &cancel)
+                    .await
+            }
+            bootstrap::CoreProvisionMode::EnqueueBackgroundAndStop => {
+                match bootstrap::check_core_for_upload(
+                    Arc::clone(&toolchain_state),
+                    fqbn,
+                    app,
+                    &cancel,
+                )
+                .await
+                {
+                    bootstrap::CoreUploadCheck::Ready => Ok(()),
+                    bootstrap::CoreUploadCheck::Stopped { message, .. } => Err(message),
+                    bootstrap::CoreUploadCheck::Cancelled => {
+                        Err("Operation cancelled by user.".to_string())
+                    }
+                }
+            }
+        };
         core_span.finish(json!({ "ok": core_res.is_ok() }));
         core_res?;
+        if cancel.is_cancelled() {
+            return Err("Operation cancelled by user.".to_string());
+        }
         if let Some(a) = app {
             let _ = a.emit(
                 "compiler-log",

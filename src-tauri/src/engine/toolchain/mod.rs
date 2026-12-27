@@ -1,5 +1,6 @@
 pub mod boards;
 pub mod bootstrap;
+mod build_cancel;
 pub mod cores;
 pub mod install_queue;
 pub mod runner;

@@ -16,6 +16,7 @@ import {
 } from "lucide-solid";
 import { STANDARD_BAUD_RATES, type SerialPortInfo } from "../../services/hardware";
 import type { LineEndingMode } from "../../services/settingsStore";
+import type { CopyFeedbackState } from "../../services/ui/clipboard.ts";
 import { SelectMenu } from "../ui/SelectMenu";
 
 export type ConsoleViewMode = "terminal" | "plotter" | "memory";
@@ -62,7 +63,7 @@ export interface ConsoleToolbarProps {
   onToggleDtr: () => void;
   onToggleRts: () => void;
   onReset: () => void;
-  copied: boolean;
+  copyState: CopyFeedbackState;
   onCopyAll: () => void;
   onExportLogs: () => void;
   onClose: () => void;
@@ -370,12 +371,39 @@ export const ConsoleToolbar: Component<ConsoleToolbarProps> = (props) => (
                 <button
                   type="button"
                   onClick={props.onCopyAll}
-                  class="flex-1 flex items-center justify-center gap-1 py-1 rounded border bg-bg-surface hover:bg-bg-hover text-text-secondary border-border-subtle text-[11px] cursor-pointer"
+                  title={
+                    props.copyState === "failed"
+                      ? "Copy failed — check clipboard permissions"
+                      : props.copyState === "empty"
+                        ? "No logs to copy"
+                        : "Copy displayed logs"
+                  }
+                  class={`flex-1 flex items-center justify-center gap-1 py-1 rounded border bg-bg-surface hover:bg-bg-hover border-border-subtle text-[11px] cursor-pointer ${
+                    props.copyState === "failed" ? "text-danger-text" : "text-text-secondary"
+                  }`}
                 >
-                  <Show when={props.copied} fallback={<Copy size={11} />}>
-                    <Check size={11} class="text-[#10B981]" />
+                  <Show
+                    when={props.copyState === "copied"}
+                    fallback={
+                      <Show
+                        when={props.copyState === "failed"}
+                        fallback={<Copy size={11} class={props.copyState === "empty" ? "text-text-muted" : ""} />}
+                      >
+                        <X size={11} class="text-danger-text" />
+                      </Show>
+                    }
+                  >
+                    <Check size={11} class="text-success-text" />
                   </Show>
-                  <span>{props.copied ? "Copied" : "Copy"}</span>
+                  <span>
+                    {props.copyState === "copied"
+                      ? "Copied"
+                      : props.copyState === "failed"
+                        ? "Failed"
+                        : props.copyState === "empty"
+                          ? "Empty"
+                          : "Copy"}
+                  </span>
                 </button>
                 <button
                   type="button"

@@ -16,6 +16,7 @@ export interface UseOpenFilesOptions {
   checkDependencies: (content: string, files?: OpenFileItem[]) => void;
   scheduleSessionPersist: (delayMs?: number) => void;
   onCodeChangeAutosave: (targetId: string, targetPath: string) => void;
+  onTabsClosed?: ((remaining: OpenFileItem[], caseInsensitive: boolean) => void) | undefined;
 }
 
 /**
@@ -100,6 +101,8 @@ export function useOpenFiles(options: UseOpenFilesOptions) {
     persistWorkspaceSession(updatedList, newFile.id);
   };
 
+  const isCaseInsensitive = () => updateState().capabilities?.os === "windows";
+
   const handleCloseFileTab = (fileToClose: OpenFileItem) => {
     const currentActiveId = activeFileId();
     const { remaining, nextActive } = closeFileTab(openFiles(), currentActiveId, fileToClose.id);
@@ -107,6 +110,7 @@ export function useOpenFiles(options: UseOpenFilesOptions) {
     if (!nextActive) {
       clearActiveState();
       persistWorkspaceSession([], "");
+      options.onTabsClosed?.([], isCaseInsensitive());
       return;
     }
 
@@ -116,6 +120,7 @@ export function useOpenFiles(options: UseOpenFilesOptions) {
       options.checkDependencies(nextActive.content);
     }
     persistWorkspaceSession(remaining, nextActive.id);
+    options.onTabsClosed?.(remaining, isCaseInsensitive());
   };
 
   const handleCloseFile = () => {
@@ -128,12 +133,13 @@ export function useOpenFiles(options: UseOpenFilesOptions) {
     if (currentList.length === 0) return;
     const current = currentList.find((f) => f.id === activeFileId()) || currentList[0];
     const sketchDir = current?.path ? getDirName(current.path) : "";
-    const isWin = updateState().capabilities?.os === "windows";
+    const isWin = isCaseInsensitive();
     const { remaining, nextActive } = closeSketchTabs(currentList, sketchDir, isWin);
 
     if (!nextActive) {
       clearActiveState();
       persistWorkspaceSession([], "");
+      options.onTabsClosed?.([], isWin);
       return;
     }
 
@@ -141,12 +147,14 @@ export function useOpenFiles(options: UseOpenFilesOptions) {
     applyActiveTabState(nextActive);
     options.checkDependencies(nextActive.content);
     persistWorkspaceSession(remaining, nextActive.id);
+    options.onTabsClosed?.(remaining, isWin);
   };
 
   const handleCloseAllFiles = () => {
     if (openFiles().length === 0) return;
     clearActiveState();
     persistWorkspaceSession([], "");
+    options.onTabsClosed?.([], isCaseInsensitive());
   };
 
   const handleCloseOtherTabs = (keepFile: OpenFileItem) => {
@@ -155,6 +163,7 @@ export function useOpenFiles(options: UseOpenFilesOptions) {
     applyActiveTabState(nextActive);
     options.checkDependencies(nextActive.content);
     persistWorkspaceSession(remaining, nextActive.id);
+    options.onTabsClosed?.(remaining, isCaseInsensitive());
   };
 
   const openStandaloneTab = (filePath: string, fileName: string, content: string) => {

@@ -5,6 +5,7 @@ import {
   closeSketchTabs,
   findMatchingAgentTabIndex,
   isOnlyBlankSketch,
+  isUploadOwnerClosed,
   keepOnlyTab,
   mergeLoadedSketchTabs,
   pathMatchesTargets,
@@ -92,4 +93,28 @@ test("syncActiveTabContent, findMatchingAgentTabIndex, and pathMatchesTargets ma
     ["w2"]
   );
   assert.deepEqual(closeSketchTabs(winTabs, "c:/sketch", true).remaining, []);
+});
+
+test("isUploadOwnerClosed detects sketch closure across saved, scratch, sibling-prefix, and Windows paths", () => {
+  const mainA = makeTab("a1", "a.ino", "/skA/a.ino");
+  const helperA = makeTab("a2", "helper.h", "/skA/helper.h");
+  const siblingPrefix = makeTab("ac", "x.ino", "/skA_copy/x.ino");
+  const otherB = makeTab("b1", "b.ino", "/skB/b.ino");
+  const scratch = makeTab("s1", "sketch_1.ino", "");
+
+  assert.equal(isUploadOwnerClosed(null, []), false);
+  assert.equal(isUploadOwnerClosed({ fileId: "a1", sketchDir: "/skA" }, []), true);
+  assert.equal(isUploadOwnerClosed({ fileId: "a1", sketchDir: "/skA" }, [helperA, otherB]), false);
+  assert.equal(isUploadOwnerClosed({ fileId: "a1", sketchDir: "/skA" }, [siblingPrefix, otherB]), true);
+
+  assert.equal(isUploadOwnerClosed({ fileId: "s1", sketchDir: "" }, [otherB]), true);
+  assert.equal(
+    isUploadOwnerClosed({ fileId: "s1", sketchDir: "" }, [{ ...scratch, path: "/saved/s1.ino" }]),
+    false
+  );
+
+  const winHelper = makeTab("wa2", "helper.h", "c:/SkA/helper.h");
+  assert.equal(isUploadOwnerClosed({ fileId: "wa1", sketchDir: "C:\\skA" }, [winHelper], true), false);
+  assert.equal(isUploadOwnerClosed({ fileId: "a1", sketchDir: "/skA" }, [mainA], false), false);
+  assert.equal(isUploadOwnerClosed({ fileId: "wa1", sketchDir: "C:\\skA" }, [otherB], true), true);
 });

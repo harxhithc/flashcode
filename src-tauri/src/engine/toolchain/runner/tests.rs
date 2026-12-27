@@ -569,3 +569,29 @@ Local storage:
     assert_eq!(delta.uncacheable, 75);
     assert!(parse_ccache_stats("unrelated output").is_none());
 }
+
+#[tokio::test]
+async fn upload_with_cancel_returns_immediately_when_pre_cancelled() {
+    use crate::engine::process::ProcessCancel;
+    use crate::engine::toolchain::runner::UploadRequest;
+    use std::path::PathBuf;
+    use std::sync::{atomic::AtomicBool, Arc};
+    let engine = ToolchainEngine {
+        arduino_cli_path: PathBuf::from("/nonexistent-cli"),
+        ccache_path: None,
+        ccache_dir: PathBuf::from("/tmp/fc_unused_cc"),
+        ccache_bin_dir: PathBuf::from("/tmp/fc_unused_cc_bin"),
+    };
+    let req = UploadRequest {
+        sketch_path: Path::new("/nonexistent-sketch"),
+        fqbn: "esp32:esp32:esp32cam",
+        port: "/dev/ttyUSB0",
+        upload_speed: None,
+        ota_password: None,
+        app: None,
+        window_label: Some("main"),
+    };
+    let cancel = ProcessCancel::from_flag(Arc::new(AtomicBool::new(true)));
+    let err = engine.upload_with_cancel(req, cancel).await.unwrap_err();
+    assert!(err.to_lowercase().contains("cancelled"));
+}

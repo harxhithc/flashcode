@@ -158,6 +158,7 @@ pub(in crate::engine::agent_tools) async fn handle_compile_active_sketch_with_ca
             cancel,
             Some(&canonical_root),
             Some(std::sync::Arc::clone(&state.toolchain)),
+            bootstrap::CoreProvisionMode::InstallAndWait,
         )
         .await?;
     if let Some(save) = pending_save {

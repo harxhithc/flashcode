@@ -8,6 +8,12 @@ import {
   type LineEndingMode,
 } from "../services/settingsStore";
 import { stripAnsi } from "../services/ansi";
+import { logger } from "../services/logger.ts";
+import {
+  buildConsoleCopyText,
+  copyTextToClipboard,
+  type CopyFeedbackState,
+} from "../services/ui/clipboard.ts";
 import type { PlotterFrame } from "../services/serialPlotterParser";
 import { formatHexDumpText } from "../services/serialHexFormatter";
 import type { MemoryReport } from "../services/memoryAnalyzer";
@@ -66,7 +72,8 @@ export const Console: Component<ConsoleProps> = (props) => {
   const [serialDisplayMode, setSerialDisplayMode] = createSignal<"text" | "hex">("text");
   const [wordWrap, setWordWrap] = createSignal(false);
   const [isOptionsOpen, setIsOptionsOpen] = createSignal(false);
-  const [copied, setCopied] = createSignal(false);
+  const [copyState, setCopyState] = createSignal<CopyFeedbackState>("idle");
+  let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
 
   const [isSearchOpen, setIsSearchOpen] = createSignal(false);
   const [searchQuery, setSearchQuery] = createSignal("");
@@ -124,11 +131,36 @@ export const Console: Component<ConsoleProps> = (props) => {
     props.onClear();
   };
 
+  const setTransientCopyState = (state: Exclude<CopyFeedbackState, "idle">, delayMs: number) => {
+    if (copyResetTimer !== null) {
+      clearTimeout(copyResetTimer);
+      copyResetTimer = null;
+    }
+    setCopyState(state);
+    copyResetTimer = setTimeout(() => {
+      copyResetTimer = null;
+      setCopyState("idle");
+    }, delayMs);
+  };
+
   const handleCopyAll = () => {
-    const clean = props.getLogsSnapshot().map(stripAnsi).join("\n");
-    navigator.clipboard.writeText(clean).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+    const clean = buildConsoleCopyText({
+      serialDisplayMode: serialDisplayMode(),
+      hexDumpLines: hexDumpLines(),
+      allLogs: props.getLogsSnapshot,
+      filteredLogs: isFilterMode() && searchQuery().trim() ? (activeLogs() as readonly string[]) : null,
+    });
+    // Call copyTextToClipboard synchronously inside the click handler (no prior await)
+    // so WebKitGTK preserves transient user activation for execCommand("copy").
+    void copyTextToClipboard(clean).then((res) => {
+      if (res.ok) {
+        setTransientCopyState("copied", 1500);
+      } else if (res.reason === "empty") {
+        setTransientCopyState("empty", 1500);
+      } else {
+        logger.warn("console", "Failed to copy serial monitor logs", res.error);
+        setTransientCopyState("failed", 2000);
+      }
     });
   };
 
@@ -174,6 +206,10 @@ export const Console: Component<ConsoleProps> = (props) => {
     onCleanup(() => {
       window.removeEventListener("keydown", handleGlobalKeyDown);
       window.removeEventListener("mousedown", handleDocMouseDown);
+      if (copyResetTimer !== null) {
+        clearTimeout(copyResetTimer);
+        copyResetTimer = null;
+      }
     });
   });
 
@@ -208,7 +244,7 @@ export const Console: Component<ConsoleProps> = (props) => {
                 virtualizer.applyAndPersistPanelHeight(240);
               }
             }}
-            class="h-1.5 w-full bg-transparent hover:bg-accent/40 focus-visible:bg-accent/60 focus-visible:outline-none cursor-ns-resize touch-none absolute top-0 inset-x-0 z-30 transition-colors"
+            class="h-1.5 w-full bg-transparent focus-visible:bg-border-strong focus-visible:outline-none cursor-ns-resize touch-none absolute top-0 inset-x-0 z-30 transition-colors"
             title="Drag to resize console (Double-click or Enter to reset)"
           />
         </Show>
@@ -260,7 +296,7 @@ export const Console: Component<ConsoleProps> = (props) => {
           onToggleDtr={() => void serial.handleToggleDtr()}
           onToggleRts={() => void serial.handleToggleRts()}
           onReset={() => void serial.handleReset()}
-          copied={copied()}
+          copyState={copyState()}
           onCopyAll={handleCopyAll}
           onExportLogs={handleExportLogs}
           onClose={props.onClose}

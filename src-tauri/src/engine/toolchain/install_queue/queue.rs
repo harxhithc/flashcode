@@ -12,7 +12,7 @@ pub(crate) fn emit_downloads_updated(app: Option<&AppHandle>) {
     }
 }
 
-async fn wait_cancelled(cancel: &ProcessCancel) {
+pub(crate) async fn wait_cancelled(cancel: &ProcessCancel) {
     let notify = cancel.notify_ptr();
     let mut srx = cancel.shutdown_rx();
     let poll = cancel.flag_ptr().is_some() && notify.is_none();
@@ -175,29 +175,36 @@ pub(crate) enum CoreQueueStatus {
     Paused,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum CoreEnqueueDetail {
+    Started,
+    Retried { previous_error: String },
+    AlreadyActive { progress_pct: u8 },
+    Paused,
+}
+
 /// Enqueues a background core install without attaching a cancellable waiter,
 /// respecting an explicit user pause and retrying previously failed jobs.
-#[cfg(any(feature = "proprietary", test))]
-pub(crate) async fn enqueue_background_if_missing(
+pub(crate) async fn enqueue_background_with_detail(
     state: Arc<ToolchainRuntimeState>,
     platform_id: String,
     fqbn: Option<String>,
     app: Option<AppHandle>,
-) -> CoreQueueStatus {
+) -> CoreEnqueueDetail {
     let key = platform_id.trim().to_string();
-    let (status, jobs_to_persist) = {
+    let (detail, jobs_to_persist) = {
         let mut st = state.queue_state.lock().await;
         if let Some(existing) = st.jobs.iter_mut().find(|j| j.platform_id == key) {
-            if existing.last_error.is_some() {
+            if let Some(previous_error) = existing.last_error.take() {
                 existing.paused = false;
-                existing.last_error = None;
                 let snap = snapshot_ordered_jobs(&st);
                 spawn_worker_if_needed(&mut st, &state, app.clone());
-                (CoreQueueStatus::Started, Some(snap))
+                (CoreEnqueueDetail::Retried { previous_error }, Some(snap))
             } else if existing.paused {
-                (CoreQueueStatus::Paused, None)
+                (CoreEnqueueDetail::Paused, None)
             } else {
-                (CoreQueueStatus::AlreadyActive, None)
+                let progress_pct = st.progress.get(&key).map_or(0, |p| p.pct);
+                (CoreEnqueueDetail::AlreadyActive { progress_pct }, None)
             }
         } else {
             st.jobs.push(CoreInstallJob {
@@ -220,7 +227,7 @@ pub(crate) async fn enqueue_background_if_missing(
             }
             let snap = snapshot_ordered_jobs(&st);
             spawn_worker_if_needed(&mut st, &state, app.clone());
-            (CoreQueueStatus::Started, Some(snap))
+            (CoreEnqueueDetail::Started, Some(snap))
         }
     };
 
@@ -229,7 +236,21 @@ pub(crate) async fn enqueue_background_if_missing(
         state.queue_notify.notify_one();
         emit_downloads_updated(app.as_ref());
     }
-    status
+    detail
+}
+
+#[cfg(any(feature = "proprietary", test))]
+pub(crate) async fn enqueue_background_if_missing(
+    state: Arc<ToolchainRuntimeState>,
+    platform_id: String,
+    fqbn: Option<String>,
+    app: Option<AppHandle>,
+) -> CoreQueueStatus {
+    match enqueue_background_with_detail(state, platform_id, fqbn, app).await {
+        CoreEnqueueDetail::Started | CoreEnqueueDetail::Retried { .. } => CoreQueueStatus::Started,
+        CoreEnqueueDetail::AlreadyActive { .. } => CoreQueueStatus::AlreadyActive,
+        CoreEnqueueDetail::Paused => CoreQueueStatus::Paused,
+    }
 }
 
 /// Enqueues a core installation job (deduplicating or resuming paused/failed entries) and awaits completion.

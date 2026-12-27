@@ -10,6 +10,7 @@ import {
   X,
   Sparkles,
   ShieldCheck,
+  Square,
   Wifi,
 } from "lucide-solid";
 import type { BoardInfo, SerialPortInfo, BoardConfigOption } from "../services/hardware";
@@ -40,6 +41,7 @@ interface TopBarProps {
   openFiles?: OpenFileItem[];
   isCompiling: boolean;
   isUploading: boolean;
+  isCancellingUpload?: boolean;
   isConsoleOpen: boolean;
   isAiOpen: boolean;
   isFullscreen?: boolean;
@@ -146,23 +148,50 @@ export const TopBar: Component<TopBarProps> = (props) => {
           <span class="ui-trim">Verify</span>
         </button>
 
-        {/* Upload Button (Refined Emerald Green Accent) */}
+        {/* Upload / Cancel Upload Button */}
         <button
           onClick={() => props.onUpload()}
-          disabled={props.isCompiling || props.isUploading || !props.openFiles || props.openFiles.length === 0}
-          class={`h-7 flex items-center gap-1.5 px-2.5 rounded text-xs transition-colors border font-medium ${
-            props.isUploading
+          disabled={
+            props.isCompiling ||
+            props.isCancellingUpload ||
+            (!props.isUploading && (!props.openFiles || props.openFiles.length === 0))
+          }
+          class={`group h-7 flex items-center gap-1.5 px-2.5 rounded text-xs transition-colors border font-medium ${
+            props.isCancellingUpload
               ? "bg-bg-hover text-text-muted border-border-strong cursor-wait"
-              : !props.openFiles || props.openFiles.length === 0
+              : props.isUploading
+              ? "bg-bg-hover hover:bg-danger/10 text-text-primary hover:text-danger-text border-border-strong hover:border-danger/60 cursor-pointer"
+              : props.isCompiling || !props.openFiles || props.openFiles.length === 0
               ? "bg-bg-elevated/60 text-text-muted border-border-subtle cursor-not-allowed opacity-60"
-              : "bg-bg-elevated hover:bg-bg-hover text-text-primary border-border-subtle hover:border-border-strong"
+              : "bg-bg-elevated hover:bg-bg-hover text-text-primary border-border-subtle hover:border-border-strong cursor-pointer"
           }`}
-          title={!props.openFiles || props.openFiles.length === 0 ? "Open or create a sketch to upload" : "Upload to Board (Ctrl+U)"}
+          aria-label={
+            props.isCancellingUpload
+              ? "Stopping upload"
+              : props.isUploading
+              ? "Cancel upload"
+              : "Upload to board"
+          }
+          title={
+            props.isCancellingUpload
+              ? "Stopping upload..."
+              : props.isUploading
+              ? "Click again to stop upload (Ctrl+U)"
+              : !props.openFiles || props.openFiles.length === 0
+              ? "Open or create a sketch to upload"
+              : "Upload to Board (Ctrl+U)"
+          }
         >
-          <Show when={props.isUploading}>
-            <Loader2 size={12} class="animate-spin text-accent-text" />
+          <Show when={props.isCancellingUpload}>
+            <Loader2 size={12} class="animate-spin text-danger-text shrink-0" />
           </Show>
-          <span class="ui-trim">Upload</span>
+          <Show when={props.isUploading && !props.isCancellingUpload}>
+            <Loader2 size={12} class="animate-spin text-accent-text group-hover:hidden shrink-0" />
+            <Square size={10} class="hidden group-hover:block text-danger-text fill-current shrink-0" />
+          </Show>
+          <span class="ui-trim">
+            {props.isCancellingUpload ? "Stopping..." : props.isUploading ? "Cancel" : "Upload"}
+          </span>
         </button>
 
         {/* Separator */}

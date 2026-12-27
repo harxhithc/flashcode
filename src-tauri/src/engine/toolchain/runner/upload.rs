@@ -206,6 +206,9 @@ impl ToolchainEngine {
         state_key_path: Option<&Path>,
     ) -> Result<BuildResult, String> {
         let start = Instant::now();
+        if cancel.is_cancelled() {
+            return Err("Operation cancelled by user.".to_string());
+        }
         let build_dir = Self::get_build_dir(state_key_path.unwrap_or(req.sketch_path), req.fqbn);
         let explicit_speed = req.upload_speed.filter(|s| !s.is_empty() && *s != "auto");
         let is_ota = crate::engine::ota::is_ota_port(req.port);
@@ -244,6 +247,9 @@ impl ToolchainEngine {
             }
             &owned_layout
         };
+        if cancel.is_cancelled() {
+            return Err("Operation cancelled by user.".to_string());
+        }
         let upload_req = UploadRequest {
             sketch_path: &layout.compile_dir,
             ..req
@@ -276,7 +282,12 @@ impl ToolchainEngine {
             let msg =
                 "[Uploader] High baud rate timed out; retrying upload at fail-safe 115200 baud...";
             emit_upload_progress(req.app, req.window_label, "upload", "warning", msg);
-            tokio::time::sleep(tokio::time::Duration::from_millis(800)).await;
+            tokio::select! {
+                _ = tokio::time::sleep(tokio::time::Duration::from_millis(800)) => {}
+                _ = crate::engine::toolchain::install_queue::wait_cancelled(&cancel) => {
+                    return Err("Operation cancelled by user.".to_string());
+                }
+            }
 
             let (retry_ok, retry_out, retry_err) = self
                 .run_single_upload(

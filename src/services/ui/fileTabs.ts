@@ -132,3 +132,29 @@ export function pathMatchesTargets(
     return norm === t || norm.endsWith(`/${t}`) || t.endsWith(`/${norm}`);
   });
 }
+
+export interface UploadOwnerTarget {
+  fileId: string;
+  sketchDir: string;
+}
+
+/** Returns true when none of the remaining open tabs still belong to the active upload's sketch. */
+export function isUploadOwnerClosed<T extends FileTabLike>(
+  owner: UploadOwnerTarget | null,
+  remainingTabs: readonly T[],
+  caseInsensitive = false
+): boolean {
+  if (!owner) return false;
+  if (remainingTabs.length === 0) return true;
+  const normOwnerDir = owner.sketchDir.trim()
+    ? normalizePathKey(owner.sketchDir, caseInsensitive)
+    : "";
+  if (!normOwnerDir) {
+    return !remainingTabs.some((t) => t.id === owner.fileId);
+  }
+  return !remainingTabs.some((t) => {
+    if (!t.path) return false;
+    const normPath = normalizePathKey(t.path, caseInsensitive);
+    return normPath === normOwnerDir || normPath.startsWith(`${normOwnerDir}/`);
+  });
+}

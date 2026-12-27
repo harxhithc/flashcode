@@ -1,6 +1,9 @@
 use crate::engine::error::AppError;
 use crate::engine::paths::{is_sketch_source_ext, validate_safe_user_path};
 use crate::engine::perf_trace;
+use crate::engine::toolchain::bootstrap::{
+    check_core_for_upload, CoreProvisionMode, CoreUploadCheck, UPLOAD_STOPPED_PREFIX,
+};
 use crate::engine::toolchain::{emit_upload_progress, BuildResult, ToolchainEngine};
 use crate::state::AppState;
 use serde::{Deserialize, Serialize};
@@ -30,6 +33,23 @@ pub struct UploadSketchCommandRequest {
     pub upload_speed: Option<String>,
     pub ota_password: Option<String>,
     pub window_label: Option<String>,
+    #[serde(default)]
+    pub run_id: Option<String>,
+}
+
+fn stopped_build_result(stderr: String) -> BuildResult {
+    BuildResult {
+        success: false,
+        elapsed_ms: 0,
+        stdout: String::new(),
+        stderr,
+        ccache_used: false,
+        cached_build: false,
+    }
+}
+
+fn upload_cancelled_err() -> AppError {
+    AppError::Toolchain("Upload cancelled by user.".to_string())
 }
 
 fn sanitize_staging_filename(raw_name: &str) -> Result<String, AppError> {
@@ -228,6 +248,7 @@ pub async fn compile_sketch(
                 cancel.clone(),
                 logical_sketch.as_deref(),
                 Some(Arc::clone(&state.toolchain)),
+                CoreProvisionMode::InstallAndWait,
             )
             .await
         {
@@ -255,9 +276,12 @@ pub async fn compile_sketch(
 #[tauri::command]
 pub async fn cancel_compile(
     window_label: Option<String>,
+    run_id: Option<String>,
     state: tauri::State<'_, AppState>,
 ) -> Result<bool, AppError> {
-    Ok(state.toolchain.cancel_build(window_label.as_deref()))
+    Ok(state
+        .toolchain
+        .cancel_build_for_run(window_label.as_deref(), run_id.as_deref()))
 }
 
 #[tauri::command]
@@ -276,6 +300,7 @@ pub async fn upload_sketch(
         upload_speed,
         ota_password,
         window_label,
+        run_id,
     } = request;
     let engine = state.toolchain.engine();
     let serial = &state.serial;
@@ -283,17 +308,41 @@ pub async fn upload_sketch(
     let is_ota = crate::engine::ota::is_ota_port(&port);
     if let Err(err_msg) = crate::engine::ota::validate_ota_partition_scheme(&port, &fqbn) {
         emit_upload_progress(Some(&app), win_ref, "upload", "error", &err_msg);
-        return Ok(BuildResult {
-            success: false,
-            elapsed_ms: 0,
-            stdout: String::new(),
-            stderr: err_msg,
-            ccache_used: false,
-            cached_build: false,
-        });
+        return Ok(stopped_build_result(err_msg));
     }
-    let cancel = state.toolchain.begin_build_cancel(win_ref);
+    let cancel = state
+        .toolchain
+        .begin_build_cancel_for_run(win_ref, run_id.as_deref());
+    if cancel.is_cancelled() {
+        state.toolchain.clear_build_cancel(win_ref, &cancel);
+        return Err(upload_cancelled_err());
+    }
+    // Check board core readiness before acquiring build_lock or staging files so uploads
+    // never block for a multi-hundred-MB download.
+    match check_core_for_upload(Arc::clone(&state.toolchain), &fqbn, Some(&app), &cancel).await {
+        CoreUploadCheck::Ready => {}
+        CoreUploadCheck::Stopped { message, is_error } => {
+            emit_upload_progress(
+                Some(&app),
+                win_ref,
+                "core",
+                if is_error { "error" } else { "warning" },
+                &message,
+            );
+            state.toolchain.clear_build_cancel(win_ref, &cancel);
+            return Ok(stopped_build_result(message));
+        }
+        CoreUploadCheck::Cancelled => {
+            state.toolchain.clear_build_cancel(win_ref, &cancel);
+            return Err(upload_cancelled_err());
+        }
+    }
+
     let _build_guard = state.toolchain.build_lock.lock().await;
+    if cancel.is_cancelled() {
+        state.toolchain.clear_build_cancel(win_ref, &cancel);
+        return Err(upload_cancelled_err());
+    }
 
     let logical_sketch = sketch_path
         .as_deref()
@@ -308,6 +357,10 @@ pub async fn upload_sketch(
             return Err(e);
         }
     };
+    if cancel.is_cancelled() {
+        state.toolchain.clear_build_cancel(win_ref, &cancel);
+        return Err(upload_cancelled_err());
+    }
 
     emit_upload_progress(
         Some(&app),
@@ -327,17 +380,27 @@ pub async fn upload_sketch(
             cancel.clone(),
             logical_sketch.as_deref(),
             Some(Arc::clone(&state.toolchain)),
+            CoreProvisionMode::EnqueueBackgroundAndStop,
         )
         .await
     {
         Ok(r) => r,
         Err(e) => {
             state.toolchain.clear_build_cancel(win_ref, &cancel);
+            if e.starts_with(UPLOAD_STOPPED_PREFIX) {
+                emit_upload_progress(Some(&app), win_ref, "core", "warning", &e);
+                return Ok(stopped_build_result(e));
+            }
             return Err(AppError::Toolchain(e));
         }
     };
     if let Some(save) = pending_save {
         tokio::task::spawn_blocking(save);
+    }
+
+    if cancel.is_cancelled() {
+        state.toolchain.clear_build_cancel(win_ref, &cancel);
+        return Err(upload_cancelled_err());
     }
 
     if !compile_res.success {
@@ -506,89 +569,5 @@ pub fn get_firmware_memory_report(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn prepare_sketch_path_rejects_traversal_and_non_sketch_files() {
-        let win = "test_prep_reject_unit";
-        let res_backslash = prepare_sketch_path(
-            Some("void setup(){} void loop(){}".into()),
-            None,
-            Some(vec![SketchFilePayload {
-                name: "..\\evil.ino".into(),
-                content: "bad".into(),
-            }]),
-            Some(win),
-        );
-        assert!(matches!(res_backslash, Err(AppError::InvalidInput(_))));
-
-        let res_yaml = prepare_sketch_path(
-            Some("void setup(){} void loop(){}".into()),
-            None,
-            Some(vec![SketchFilePayload {
-                name: "sketch.yaml".into(),
-                content: "profiles: {}".into(),
-            }]),
-            Some(win),
-        );
-        assert!(matches!(res_yaml, Err(AppError::InvalidInput(_))));
-
-        let res_dotfile = prepare_sketch_path(
-            Some("void setup(){} void loop(){}".into()),
-            None,
-            Some(vec![SketchFilePayload {
-                name: ".env".into(),
-                content: "SECRET=1".into(),
-            }]),
-            Some(win),
-        );
-        assert!(matches!(res_dotfile, Err(AppError::InvalidInput(_))));
-
-        let _ = std::fs::remove_dir_all(ToolchainEngine::get_staging_dir(win));
-    }
-
-    #[test]
-    fn prepare_sketch_path_preserves_mtime_when_unchanged_and_deletes_stale_files() {
-        let win = "test_prep_mtime_unit";
-        let _ = std::fs::remove_dir_all(ToolchainEngine::get_staging_dir(win));
-        let f = |n: &str, c: &str| SketchFilePayload {
-            name: n.into(),
-            content: c.into(),
-        };
-        let main = prepare_sketch_path(
-            Some("void setup(){} void loop(){}".into()),
-            None,
-            Some(vec![
-                f("helper.h", "int x = 1;"),
-                f("stale.cpp", "int old;"),
-            ]),
-            Some(win),
-        )
-        .unwrap();
-        let (helper, stale) = (
-            main.parent().unwrap().join("helper.h"),
-            main.parent().unwrap().join("stale.cpp"),
-        );
-        assert!(helper.is_file() && stale.is_file());
-        let m_t1 = std::fs::metadata(&main).unwrap().modified().unwrap();
-        let h_t1 = std::fs::metadata(&helper).unwrap().modified().unwrap();
-        std::thread::sleep(std::time::Duration::from_millis(25));
-        let main2 = prepare_sketch_path(
-            Some("void setup(){} void loop(){}".into()),
-            None,
-            Some(vec![f("helper.h", "int x = 1;")]),
-            Some(win),
-        )
-        .unwrap();
-        assert_eq!(main, main2);
-        assert_eq!(std::fs::metadata(&main2).unwrap().modified().unwrap(), m_t1);
-        assert_eq!(
-            std::fs::metadata(&helper).unwrap().modified().unwrap(),
-            h_t1
-        );
-        assert!(!stale.exists());
-
-        let _ = std::fs::remove_dir_all(ToolchainEngine::get_staging_dir(win));
-    }
-}
+#[path = "build_tests.rs"]
+mod tests;

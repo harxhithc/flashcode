@@ -14,6 +14,7 @@ export interface FileManagerOptions {
   getActiveTab?: () => string | null;
   getAiViewMode?: () => "chat" | "providers" | "history";
   onAfterSave?: (filePath: string) => void;
+  onTabsClosed?: (remaining: OpenFileItem[], caseInsensitive: boolean) => void;
 }
 
 export function useFileManager(options: FileManagerOptions) {
@@ -23,6 +24,7 @@ export function useFileManager(options: FileManagerOptions) {
     scheduleSessionPersist: (delayMs) => session.scheduleSessionPersist(delayMs),
     onCodeChangeAutosave: (targetId, targetPath) =>
       persistence.scheduleAutosaveForChange(targetId, targetPath),
+    onTabsClosed: options.onTabsClosed,
   });
 
   const session = useSketchSession({

@@ -6,6 +6,7 @@ use crate::engine::perf_trace;
 use crate::engine::platform::{is_arduino_cli_available, resolve_arduino_cli, resolve_ccache};
 use crate::engine::process::{run_captured, ProcessCancel, ProcessSpec};
 use crate::engine::toolchain::cores::{self, BoardCoreInfo};
+use crate::engine::toolchain::install_queue::{self, CoreEnqueueDetail};
 use crate::engine::toolchain::state::{
     compute_core_inventory_fingerprint, InstalledCoreCache, ToolchainRuntimeState,
 };
@@ -148,6 +149,149 @@ pub async fn get_toolchain_status(state: &ToolchainRuntimeState) -> ToolchainSta
     }
 }
 
+/// Prefix emitted when upload stops cleanly without blocking on a missing board core.
+pub const UPLOAD_STOPPED_PREFIX: &str = "[Upload Stopped]";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CoreProvisionMode {
+    InstallAndWait,
+    EnqueueBackgroundAndStop,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CoreUploadCheck {
+    Ready,
+    Stopped { message: String, is_error: bool },
+    Cancelled,
+}
+
+fn extract_platform_id(fqbn: &str) -> Option<String> {
+    let mut parts = fqbn.split(':');
+    let vendor = parts.next()?.trim();
+    let arch = parts.next()?.trim();
+    if vendor.is_empty() || arch.is_empty() {
+        return None;
+    }
+    Some(format!("{}:{}", vendor, arch))
+}
+
+pub(super) async fn evaluate_missing_core_for_upload(
+    state: Arc<ToolchainRuntimeState>,
+    platform_id: &str,
+    fqbn: &str,
+    air_gapped: bool,
+    app: Option<&AppHandle>,
+    cancel: &ProcessCancel,
+) -> CoreUploadCheck {
+    if cancel.is_cancelled() {
+        return CoreUploadCheck::Cancelled;
+    }
+    if air_gapped {
+        return CoreUploadCheck::Stopped {
+            message: format!(
+                "{} Board core '{}' is not installed and Air-Gapped Mode blocks online downloads. Install it offline, then click Upload again.",
+                UPLOAD_STOPPED_PREFIX, platform_id
+            ),
+            is_error: true,
+        };
+    }
+    let detail = install_queue::enqueue_background_with_detail(
+        state,
+        platform_id.to_string(),
+        Some(fqbn.to_string()),
+        app.cloned(),
+    )
+    .await;
+    let message = match detail {
+        CoreEnqueueDetail::Started => format!(
+            "{} Board core '{}' is not installed yet. Started downloading it in Downloads Manager — wait for it to finish, then click Upload again.",
+            UPLOAD_STOPPED_PREFIX, platform_id
+        ),
+        CoreEnqueueDetail::Retried { previous_error } => format!(
+            "{} Board core '{}' is not installed (previous download failed: {}). Retrying download in Downloads Manager — wait for it to finish, then click Upload again.",
+            UPLOAD_STOPPED_PREFIX, platform_id, previous_error
+        ),
+        CoreEnqueueDetail::AlreadyActive { progress_pct }
+            if progress_pct > 0 && progress_pct < 100 =>
+        {
+            format!(
+                "{} Board core '{}' is currently downloading in Downloads Manager ({}%). Wait for it to finish, then click Upload again.",
+                UPLOAD_STOPPED_PREFIX, platform_id, progress_pct
+            )
+        }
+        CoreEnqueueDetail::AlreadyActive { .. } => format!(
+            "{} Board core '{}' is currently downloading in Downloads Manager. Wait for it to finish, then click Upload again.",
+            UPLOAD_STOPPED_PREFIX, platform_id
+        ),
+        CoreEnqueueDetail::Paused => format!(
+            "{} Board core '{}' is paused in Downloads Manager. Resume it there and wait for it to finish, then click Upload again.",
+            UPLOAD_STOPPED_PREFIX, platform_id
+        ),
+    };
+    CoreUploadCheck::Stopped {
+        message,
+        is_error: false,
+    }
+}
+
+pub(super) async fn check_core_for_upload_with<F, Fut, G, GFut>(
+    state: Arc<ToolchainRuntimeState>,
+    fqbn: &str,
+    app: Option<&AppHandle>,
+    cancel: &ProcessCancel,
+    fetch_installed: F,
+    fetch_air_gapped: G,
+) -> CoreUploadCheck
+where
+    F: FnOnce() -> Fut,
+    Fut: Future<Output = Result<Vec<String>, String>>,
+    G: FnOnce() -> GFut,
+    GFut: Future<Output = bool>,
+{
+    if cancel.is_cancelled() {
+        return CoreUploadCheck::Cancelled;
+    }
+    let Some(platform_id) = extract_platform_id(fqbn) else {
+        return CoreUploadCheck::Ready;
+    };
+    let installed = match fetch_installed().await {
+        Ok(list) => list,
+        Err(err) => {
+            return CoreUploadCheck::Stopped {
+                message: format!(
+                    "{} Could not verify installed board core '{}': {}. Resolve this issue, then click Upload again.",
+                    UPLOAD_STOPPED_PREFIX, platform_id, err
+                ),
+                is_error: true,
+            };
+        }
+    };
+    if installed.iter().any(|id| id == &platform_id) {
+        return CoreUploadCheck::Ready;
+    }
+    let air_gapped = fetch_air_gapped().await;
+    evaluate_missing_core_for_upload(state, &platform_id, fqbn, air_gapped, app, cancel).await
+}
+
+/// Non-blocking upload gate: returns immediately if the core is missing or still downloading.
+pub async fn check_core_for_upload(
+    state: Arc<ToolchainRuntimeState>,
+    fqbn: &str,
+    app: Option<&AppHandle>,
+    cancel: &ProcessCancel,
+) -> CoreUploadCheck {
+    let fetch_state = Arc::clone(&state);
+    check_core_for_upload_with(
+        state,
+        fqbn,
+        app,
+        cancel,
+        move || async move { get_installed_core_ids_cached(&fetch_state).await },
+        || async { load_policy_async().await.air_gapped_mode },
+    )
+    .await
+}
+
 /// Ensures the platform core (`vendor:arch`) for `fqbn` is installed before compiling/uploading.
 pub async fn ensure_core_for_fqbn(
     state: Arc<ToolchainRuntimeState>,
@@ -158,11 +302,9 @@ pub async fn ensure_core_for_fqbn(
     if cancel.is_cancelled() {
         return Err("Compilation cancelled.".to_string());
     }
-    let parts: Vec<&str> = fqbn.split(':').collect();
-    if parts.len() < 2 {
+    let Some(platform_id) = extract_platform_id(fqbn) else {
         return Ok(());
-    }
-    let platform_id = format!("{}:{}", parts[0], parts[1]);
+    };
     let installed = get_installed_core_ids_cached(&state).await?;
     if installed.iter().any(|id| id == &platform_id) {
         return Ok(());

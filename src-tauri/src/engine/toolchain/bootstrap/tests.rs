@@ -305,3 +305,218 @@ fn packages_hardware_digest_invalidates_on_vendor_arch_upgrade() {
     assert_ne!(d1, d3);
     let _ = fs::remove_dir_all(&root);
 }
+
+#[tokio::test]
+async fn check_core_for_upload_handles_ready_fail_closed_air_gapped_and_queue_states() {
+    use super::status::{check_core_for_upload_with, CoreUploadCheck, UPLOAD_STOPPED_PREFIX};
+    use crate::engine::platform::managed_install_queue_path;
+    use crate::engine::process::ProcessCancel;
+    use crate::engine::toolchain::install_queue::load_persisted_jobs_from;
+    use crate::engine::toolchain::state::{JobProgress, ToolchainRuntimeState};
+    use std::sync::atomic::AtomicBool;
+    use std::sync::Arc;
+
+    let qpath = managed_install_queue_path();
+    let saved_jobs = load_persisted_jobs_from(&qpath);
+    let state = Arc::new(ToolchainRuntimeState::new());
+    let platform_id = "testupload:esp32";
+    let fqbn = "testupload:esp32:cam";
+    {
+        let mut st = state.queue_state.lock().await;
+        st.worker_running = true;
+        st.jobs.retain(|j| j.platform_id != platform_id);
+    }
+
+    let cancelled = ProcessCancel::from_flag(Arc::new(AtomicBool::new(true)));
+    assert_eq!(
+        check_core_for_upload_with(
+            Arc::clone(&state),
+            fqbn,
+            None,
+            &cancelled,
+            || async { panic!("must not query cores when pre-cancelled") },
+            || async { panic!("must not read policy when pre-cancelled") },
+        )
+        .await,
+        CoreUploadCheck::Cancelled
+    );
+
+    let live = ProcessCancel::none();
+    for bad in ["esp32", ":esp32", "esp32:"] {
+        assert_eq!(
+            check_core_for_upload_with(
+                Arc::clone(&state),
+                bad,
+                None,
+                &live,
+                || async { Err("should skip".into()) },
+                || async { true },
+            )
+            .await,
+            CoreUploadCheck::Ready
+        );
+    }
+
+    assert_eq!(
+        check_core_for_upload_with(
+            Arc::clone(&state),
+            fqbn,
+            None,
+            &live,
+            || async { Ok(vec![platform_id.to_string()]) },
+            || async { panic!("must not read policy when core is installed") },
+        )
+        .await,
+        CoreUploadCheck::Ready
+    );
+
+    match check_core_for_upload_with(
+        Arc::clone(&state),
+        fqbn,
+        None,
+        &live,
+        || async { Err("core list failed".into()) },
+        || async { false },
+    )
+    .await
+    {
+        CoreUploadCheck::Stopped { message, is_error } => {
+            assert!(is_error);
+            assert!(message.starts_with(UPLOAD_STOPPED_PREFIX));
+            assert!(message.contains("core list failed"));
+        }
+        other => panic!("expected Stopped error, got {:?}", other),
+    }
+
+    match check_core_for_upload_with(
+        Arc::clone(&state),
+        fqbn,
+        None,
+        &live,
+        || async { Ok(vec![]) },
+        || async { true },
+    )
+    .await
+    {
+        CoreUploadCheck::Stopped { message, is_error } => {
+            assert!(is_error);
+            assert!(message.contains("Air-Gapped Mode"));
+        }
+        other => panic!("expected air-gapped stop, got {:?}", other),
+    }
+    assert!(
+        !state
+            .queue_state
+            .lock()
+            .await
+            .jobs
+            .iter()
+            .any(|j| j.platform_id == platform_id),
+        "air-gapped check must not enqueue a download"
+    );
+
+    // 1. Missing core enqueues in background and stops immediately.
+    match check_core_for_upload_with(
+        Arc::clone(&state),
+        fqbn,
+        None,
+        &live,
+        || async { Ok(vec![]) },
+        || async { false },
+    )
+    .await
+    {
+        CoreUploadCheck::Stopped { message, is_error } => {
+            assert!(!is_error);
+            assert!(message.contains("Started downloading"));
+        }
+        other => panic!("expected Started stop, got {:?}", other),
+    }
+
+    // 2. Active download includes percentage when available.
+    state.queue_state.lock().await.progress.insert(
+        platform_id.to_string(),
+        JobProgress {
+            pct: 23,
+            message: "downloading".into(),
+        },
+    );
+    match check_core_for_upload_with(
+        Arc::clone(&state),
+        fqbn,
+        None,
+        &live,
+        || async { Ok(vec![]) },
+        || async { false },
+    )
+    .await
+    {
+        CoreUploadCheck::Stopped { message, is_error } => {
+            assert!(!is_error);
+            assert!(message.contains("(23%)"));
+        }
+        other => panic!("expected AlreadyActive stop, got {:?}", other),
+    }
+
+    // 3. Paused download stays paused and instructs user to resume.
+    {
+        let mut st = state.queue_state.lock().await;
+        if let Some(j) = st.jobs.iter_mut().find(|j| j.platform_id == platform_id) {
+            j.paused = true;
+        }
+    }
+    match check_core_for_upload_with(
+        Arc::clone(&state),
+        fqbn,
+        None,
+        &live,
+        || async { Ok(vec![]) },
+        || async { false },
+    )
+    .await
+    {
+        CoreUploadCheck::Stopped { message, is_error } => {
+            assert!(!is_error);
+            assert!(message.contains("paused"));
+        }
+        other => panic!("expected Paused stop, got {:?}", other),
+    }
+    assert!(state
+        .queue_state
+        .lock()
+        .await
+        .jobs
+        .iter()
+        .any(|j| j.platform_id == platform_id && j.paused));
+
+    // 4. Failed download reports previous error and retries.
+    {
+        let mut st = state.queue_state.lock().await;
+        if let Some(j) = st.jobs.iter_mut().find(|j| j.platform_id == platform_id) {
+            j.last_error = Some("HTTP 503".into());
+        }
+    }
+    match check_core_for_upload_with(
+        Arc::clone(&state),
+        fqbn,
+        None,
+        &live,
+        || async { Ok(vec![]) },
+        || async { false },
+    )
+    .await
+    {
+        CoreUploadCheck::Stopped { message, is_error } => {
+            assert!(!is_error);
+            assert!(message.contains("HTTP 503"));
+            assert!(message.contains("Retrying download"));
+        }
+        other => panic!("expected Retried stop, got {:?}", other),
+    }
+
+    if saved_jobs.is_empty() {
+        let _ = fs::remove_file(&qpath);
+    } else if let Ok(json) = serde_json::to_string_pretty(&saved_jobs) {
+        let _ = fs::write(&qpath, json);
+    }
+}

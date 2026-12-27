@@ -1,3 +1,4 @@
+use super::build_cancel::BuildCancelRegistry;
 use super::cores::BoardCoreInfo;
 use super::install_queue::{load_persisted_jobs_from, CoreInstallJob};
 use super::{LastBuildArtifact, ToolchainEngine};
@@ -167,7 +168,7 @@ pub struct ToolchainRuntimeState {
     pub(crate) core_install_paused: AtomicBool,
     pub(crate) core_install_cancel_notify: Arc<Notify>,
     pub(crate) build_lock: Mutex<()>,
-    pub(crate) active_build_cancels: StdMutex<HashMap<String, BuildCancelEntry>>,
+    build_cancels: BuildCancelRegistry,
     pub(crate) bg_compile_db_cancel: StdMutex<Option<BuildCancelEntry>>,
     pub(crate) shutting_down: AtomicBool,
     pub(crate) shutdown_tx: watch::Sender<bool>,
@@ -201,7 +202,7 @@ impl ToolchainRuntimeState {
             core_install_paused: AtomicBool::new(false),
             core_install_cancel_notify: Arc::new(Notify::new()),
             build_lock: Mutex::new(()),
-            active_build_cancels: StdMutex::new(HashMap::new()),
+            build_cancels: BuildCancelRegistry::new(),
             bg_compile_db_cancel: StdMutex::new(None),
             shutting_down: AtomicBool::new(false),
             shutdown_tx,
@@ -348,28 +349,25 @@ impl ToolchainRuntimeState {
     /// Cancels any active compile/upload on `window_label` (and any background
     /// `compile_commands.json` generation) and returns a fresh `ProcessCancel` token.
     pub fn begin_build_cancel(&self, window_label: Option<&str>) -> ProcessCancel {
-        self.cancel_bg_compile_db();
-        let key = window_label.unwrap_or("main").to_string();
-        let flag = Arc::new(AtomicBool::new(false));
-        let notify = Arc::new(Notify::new());
-        if let Ok(mut guard) = self.active_build_cancels.lock() {
-            if let Some((prev_flag, prev_notify)) =
-                guard.insert(key, (Arc::clone(&flag), Arc::clone(&notify)))
-            {
-                prev_flag.store(true, Ordering::SeqCst);
-                prev_notify.notify_waiters();
-            }
+        self.begin_build_cancel_for_run(window_label, None)
+    }
+
+    pub fn begin_build_cancel_for_run(
+        &self,
+        window_label: Option<&str>,
+        run_id: Option<&str>,
+    ) -> ProcessCancel {
+        let cancel = self
+            .build_cancels
+            .begin(window_label, run_id, self.shutdown_receiver());
+        if !cancel.is_cancelled() {
+            self.cancel_bg_compile_db();
         }
-        ProcessCancel::from_flag(flag)
-            .with_notify(notify)
-            .with_shutdown(self.shutdown_receiver())
+        cancel
     }
 
     pub fn has_active_build(&self) -> bool {
-        self.active_build_cancels
-            .lock()
-            .map(|g| !g.is_empty())
-            .unwrap_or(false)
+        self.build_cancels.has_active()
     }
 
     pub fn begin_bg_compile_db_cancel(&self) -> ProcessCancel {
@@ -415,31 +413,16 @@ impl ToolchainRuntimeState {
 
     /// Signals cancellation for any active compile/upload on `window_label`.
     pub fn cancel_build(&self, window_label: Option<&str>) -> bool {
-        let key = window_label.unwrap_or("main");
-        if let Ok(guard) = self.active_build_cancels.lock() {
-            if let Some((flag, notify)) = guard.get(key) {
-                flag.store(true, Ordering::SeqCst);
-                notify.notify_waiters();
-                return true;
-            }
-        }
-        false
+        self.cancel_build_for_run(window_label, None)
+    }
+
+    pub fn cancel_build_for_run(&self, window_label: Option<&str>, run_id: Option<&str>) -> bool {
+        self.build_cancels.cancel(window_label, run_id)
     }
 
     /// Clears the active build cancellation token for `window_label` only if it still matches `cancel`.
     pub fn clear_build_cancel(&self, window_label: Option<&str>, cancel: &ProcessCancel) {
-        let key = window_label.unwrap_or("main");
-        let Some(expected) = cancel.flag_ptr() else {
-            return;
-        };
-        if let Ok(mut guard) = self.active_build_cancels.lock() {
-            if guard
-                .get(key)
-                .is_some_and(|(cur, _)| Arc::ptr_eq(cur, expected))
-            {
-                guard.remove(key);
-            }
-        }
+        self.build_cancels.clear(window_label, cancel);
     }
 
     pub fn current_provisioning_core(&self) -> Option<String> {

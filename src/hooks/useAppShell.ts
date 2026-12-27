@@ -1,4 +1,5 @@
 import { getDirName } from "../services/pathUtils.ts";
+import { getActiveLibraryDownloadBlocker } from "../services/compiler.ts";
 import { useGlobalShortcuts } from "./useGlobalShortcuts";
 import { useCompilerPipeline } from "./useCompilerPipeline";
 import { useFileManager } from "./useFileManager";
@@ -47,6 +48,8 @@ export function useAppShell(getEditorValue: () => string | null) {
       sourceControl.scheduleRefresh(40, { silent: true });
       diagnostics.schedulePinScan(50, true);
     },
+    onTabsClosed: (remaining, caseInsensitive) =>
+      compiler.cancelUploadIfOwnerClosed(remaining, caseInsensitive),
   });
 
   const hardware = useHardwareSelection({
@@ -108,6 +111,12 @@ export function useAppShell(getEditorValue: () => string | null) {
     onMissingHeaderDetected: () => {
       void diagnostics.checkDependencies(fileManager.code());
     },
+    getActiveLibraryDownload: () =>
+      getActiveLibraryDownloadBlocker(
+        diagnostics.autoInstallingLib(),
+        diagnostics.isInstallingLib(),
+        diagnostics.missingLibs()
+      ),
   });
 
   const lifecycle = useAppLifecycle({
@@ -167,7 +176,10 @@ export function useAppShell(getEditorValue: () => string | null) {
     onCloseFile: fileManager.handleCloseFile,
     onCloseSketch: fileManager.handleCloseSketch,
     onCompile: () => compiler.handleCompile(),
-    onUpload: () => compiler.handleUpload(),
+    onUpload: () => {
+      if (compiler.isUploading()) compiler.cancelUpload();
+      else void compiler.handleUpload();
+    },
     toggleFullscreen: workspace.toggleFullscreen,
   });
 

@@ -11,8 +11,9 @@ pub(crate) use managed_config::parse_existing_additional_urls;
 pub use starter_libs::{seed_starter_libraries, seed_starter_libraries_to};
 pub use startup::bootstrap_on_startup;
 pub use status::{
-    ensure_core_for_fqbn, get_installed_core_ids, get_installed_core_ids_cached,
-    get_installed_cores_cached, get_toolchain_status,
+    check_core_for_upload, ensure_core_for_fqbn, get_installed_core_ids,
+    get_installed_core_ids_cached, get_installed_cores_cached, get_toolchain_status,
+    CoreProvisionMode, CoreUploadCheck, UPLOAD_STOPPED_PREFIX,
 };
 
 use crate::engine::platform::managed_arduino_config_path;

@@ -213,6 +213,7 @@ pub fn run() {
                 } => {
                     let st = app_handle.state::<state::AppState>();
                     tauri::async_runtime::block_on(async {
+                        st.toolchain.cancel_build(Some(&label));
                         st.git_watcher.unwatch_window(&label).await;
                         st.serial.stop(None, Some(&label)).await;
                     });

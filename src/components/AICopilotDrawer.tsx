@@ -299,10 +299,10 @@ export const AICopilotDrawer: Component<AICopilotDrawerProps> = (props) => {
           onMouseDown={layout.handleStartResize}
           onDblClick={() => props.onResetWidth?.()}
           onKeyDown={layout.handleResizeKeyDown}
-          class="absolute -left-1.5 top-0 bottom-0 w-3 cursor-col-resize touch-none z-30 group flex items-center justify-center hover:bg-accent-tint focus-visible:outline-none transition-colors"
+          class="absolute -left-1.5 top-0 bottom-0 w-3 cursor-col-resize touch-none z-30 group flex items-center justify-center focus-visible:outline-none transition-colors"
           title="Drag to resize Flash AI panel (Double-click or Enter to reset width)"
         >
-          <div class={`w-[2px] h-full transition-colors ${layout.isResizing() ? "bg-accent" : "bg-transparent group-hover:bg-accent/70"}`} />
+          <div class={`w-[2px] h-full transition-colors ${layout.isResizing() ? "bg-border-strong" : "bg-transparent group-focus-visible:bg-border-strong"}`} />
         </div>
 
         <CopilotHeader

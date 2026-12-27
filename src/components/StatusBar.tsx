@@ -7,6 +7,7 @@ interface StatusBarProps {
   selectedBoard: BoardInfo | null;
   isCompiling: boolean;
   isUploading: boolean;
+  isCancellingUpload?: boolean;
   lastElapsedMs: number | null;
   lastBuildSuccess?: boolean | null;
   ccacheUsed: boolean;
@@ -76,8 +77,8 @@ export const StatusBar: Component<StatusBarProps> = (props) => {
               }
             >
               <span class="flex items-center gap-1.5 text-[#FF6B00]">
-                <Loader2 size={11} class="animate-spin" />
-                <span>Uploading firmware to board...</span>
+                <Loader2 size={11} class="animate-spin shrink-0" />
+                <span>{props.isCancellingUpload ? "Stopping upload..." : "Uploading firmware to board..."}</span>
               </span>
             </Show>
           }

@@ -106,6 +106,7 @@ const App: Component = () => {
           openFiles={fileManager.openFiles()}
           isCompiling={compiler.isCompiling()}
           isUploading={compiler.isUploading()}
+          isCancellingUpload={compiler.isCancellingUpload()}
           isConsoleOpen={compiler.isConsoleOpen()}
           isAiOpen={workspace.isAiOpen()}
           isFullscreen={workspace.isFullscreen()}
@@ -118,7 +119,10 @@ const App: Component = () => {
           onOpenBoardsManager={() => workspace.updateActiveTab("boards")}
           onSelectPortClick={() => { hardware.refreshPorts(false); overlays.setIsPortModalOpen(true); }}
           onCompile={compiler.handleCompile}
-          onUpload={compiler.handleUpload}
+          onUpload={() => {
+            if (compiler.isUploading()) compiler.cancelUpload();
+            else void compiler.handleUpload();
+          }}
           onToggleConsole={() => compiler.setIsConsoleOpen((prev) => !prev)}
           onToggleAi={() => {
             const nextOpen = !workspace.isAiOpen();
@@ -339,6 +343,7 @@ const App: Component = () => {
           selectedBoard={hardware.selectedBoard()}
           isCompiling={compiler.isCompiling()}
           isUploading={compiler.isUploading()}
+          isCancellingUpload={compiler.isCancellingUpload()}
           lastElapsedMs={compiler.lastElapsedMs()}
           lastBuildSuccess={compiler.lastBuildSuccess()}
           ccacheUsed={compiler.ccacheUsed()}

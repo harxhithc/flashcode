@@ -50,6 +50,33 @@ export async function compileSketch(
   throw new Error("Compilation requires the FlashCode Desktop (Tauri) runtime.");
 }
 
+export const UPLOAD_STOPPED_PREFIX = "[Upload Stopped]";
+
+let nextUploadSeq = 0;
+
+export function isUploadStoppedMessage(stderr: string): boolean {
+  return stderr.trimStart().startsWith(UPLOAD_STOPPED_PREFIX);
+}
+
+export function isCancellationMessage(message: string): boolean {
+  const lower = message.toLowerCase();
+  return lower.includes("aborted") || lower.includes("cancelled");
+}
+
+export function getActiveLibraryDownloadBlocker(
+  autoInstallingLib: string | null,
+  isInstallingLib: boolean,
+  missingLibs: readonly { suggested_library: string }[]
+): string | null {
+  const autoLib = autoInstallingLib?.trim();
+  if (autoLib) return autoLib;
+  if (isInstallingLib) {
+    const manualLib = missingLibs[0]?.suggested_library?.trim();
+    if (manualLib) return manualLib;
+  }
+  return null;
+}
+
 export async function uploadSketch(
   code: string,
   fqbn: string,
@@ -59,15 +86,22 @@ export async function uploadSketch(
   uploadSpeed?: number | string,
   signal?: AbortSignal,
   sketchPath?: string,
-  otaPassword?: string
+  otaPassword?: string,
+  runId?: string
 ): Promise<BuildResult> {
   if (isTauri()) {
     if (signal?.aborted) {
       throw new DOMException("Aborted", "AbortError");
     }
     const windowLabel = getCurrentWindowLabel();
+    const effectiveRunId = runId?.trim() || `upload-${Date.now()}-${++nextUploadSeq}`;
     const onAbort = () => {
-      void invokeCommand<boolean>("cancel_compile", { windowLabel }).catch(() => {});
+      void invokeCommand<boolean>("cancel_compile", {
+        windowLabel,
+        runId: effectiveRunId,
+      }).catch((err: unknown) => {
+        logger.warn("compiler", "cancel_compile IPC failed", err);
+      });
     };
     signal?.addEventListener("abort", onAbort, { once: true });
     try {
@@ -81,6 +115,7 @@ export async function uploadSketch(
           uploadSpeed: uploadSpeed !== undefined && uploadSpeed !== "auto" ? String(uploadSpeed) : null,
           otaPassword: otaPassword || null,
           windowLabel,
+          runId: effectiveRunId,
         },
       });
     } finally {

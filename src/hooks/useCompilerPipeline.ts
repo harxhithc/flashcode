@@ -1,6 +1,12 @@
 import { createSignal, onMount } from "solid-js";
 import type { BoardInfo, SerialPortInfo } from "../services/hardware";
-import { compileSketch, uploadSketch } from "../services/compiler";
+import {
+  UPLOAD_STOPPED_PREFIX,
+  compileSketch,
+  isCancellationMessage,
+  isUploadStoppedMessage,
+  uploadSketch,
+} from "../services/compiler";
 import type { ErrorTranslationResponse } from "../types/api.ts";
 import { constructFullFqbn } from "../services/fqbn.ts";
 import { gatherLiveSketchFiles } from "../services/sketchFiles.ts";
@@ -8,6 +14,8 @@ import { stopSerialMonitor } from "../services/hardware";
 import { isTauri, getErrorMessage } from "../services/utils";
 import { logger } from "../services/logger.ts";
 import { OpenFileItem } from "../components/TopBar";
+import { getDirName } from "../services/pathUtils.ts";
+import { isUploadOwnerClosed, type UploadOwnerTarget } from "../services/ui/fileTabs.ts";
 import {
   SETTINGS_KEYS,
   getBooleanSetting,
@@ -29,11 +37,13 @@ export interface CompilerPipelineOptions {
   setActiveError: (err: ErrorTranslationResponse | null) => void;
   onRequestOtaPassword?: (port: SerialPortInfo) => Promise<string | null>;
   onMissingHeaderDetected?: () => void;
+  getActiveLibraryDownload?: () => string | null;
 }
 
 export function useCompilerPipeline(options: CompilerPipelineOptions) {
   const [isCompiling, setIsCompiling] = createSignal(false);
   const [isUploading, setIsUploading] = createSignal(false);
+  const [isCancellingUpload, setIsCancellingUpload] = createSignal(false);
   const [uploadSpeed, setUploadSpeed] = createSignal<string | number>("auto");
   const [lastUploadFailed, setLastUploadFailed] = createSignal<boolean>(false);
   const [isConsoleOpen, setIsConsoleOpen] = createSignal(true);
@@ -44,6 +54,7 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
 
   let compileAbortController: AbortController | null = null;
   let uploadAbortController: AbortController | null = null;
+  let activeUploadOwner: UploadOwnerTarget | null = null;
   let didStreamUploadLogs = false;
 
   const serial = useSerialMonitor({
@@ -188,11 +199,7 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
         return { success: false, elapsed_ms: 0, stdout: "", stderr: "Compilation cancelled.", error: "Cancelled" };
       }
       const errMsg = getErrorMessage(e);
-      if (
-        currentSignal.aborted ||
-        errMsg.toLowerCase().includes("aborted") ||
-        errMsg.toLowerCase().includes("cancelled")
-      ) {
+      if (currentSignal.aborted || isCancellationMessage(errMsg)) {
         serial.addLog("[Compiler] Compilation cancelled.");
         return { success: false, elapsed_ms: 0, stdout: "", stderr: "Compilation cancelled.", error: "Cancelled" };
       }
@@ -205,6 +212,24 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
       }
       toolchain.setCompileStatusText(null);
       setIsCompiling(false);
+    }
+  };
+
+  const cancelUpload = (reason?: string) => {
+    if (!isUploading() || !uploadAbortController || uploadAbortController.signal.aborted) {
+      return;
+    }
+    setIsCancellingUpload(true);
+    serial.addLog(reason ? `[Upload] ${reason}` : "[Upload] Stopping upload...");
+    uploadAbortController.abort();
+  };
+
+  const cancelUploadIfOwnerClosed = (
+    remainingTabs: readonly OpenFileItem[],
+    caseInsensitive = false
+  ) => {
+    if (isUploadOwnerClosed(activeUploadOwner, remainingTabs, caseInsensitive)) {
+      cancelUpload("Sketch closed — stopping upload...");
     }
   };
 
@@ -248,6 +273,15 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
       return { success: false, elapsed_ms: 0, stdout: "", stderr: "No port selected." };
     }
 
+    const downloadingLib = options.getActiveLibraryDownload?.();
+    if (downloadingLib) {
+      const msg = `${UPLOAD_STOPPED_PREFIX} Required library '${downloadingLib}' is currently downloading. Wait for it to finish, then click Upload again.`;
+      serial.addLog(msg);
+      setIsConsoleOpen(true);
+      setLastUploadFailed(false);
+      return { success: false, elapsed_ms: 0, stdout: "", stderr: msg };
+    }
+
     const effectiveFqbn = constructFullFqbn(board.fqbn, options.boardOptions?.() || {});
     const lowerFqbn = effectiveFqbn.toLowerCase();
     const isOtaUpload = Boolean(port.isOta || isOtaPort(port.port_name));
@@ -265,6 +299,13 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
       return { success: false, elapsed_ms: 0, stdout: "", stderr: msg, error: msg };
     }
 
+    const uploadOwnerFile = options.openFiles().find((f) => f.id === options.activeFileId());
+    const uploadOwnerPath = uploadOwnerFile?.path || "";
+    const uploadOwner: UploadOwnerTarget = {
+      fileId: uploadOwnerFile?.id || options.activeFileId(),
+      sketchDir: uploadOwnerPath ? getDirName(uploadOwnerPath) : "",
+    };
+
     let otaPassword: string | undefined;
     if (isOtaUpload && port.authRequired) {
       const targetIp = port.ipAddress || extractOtaIp(port.port_name);
@@ -276,6 +317,10 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
           return { success: false, elapsed_ms: 0, stdout: "", stderr: "OTA password cancelled." };
         }
         otaPassword = entered;
+      }
+      if (isUploadOwnerClosed(uploadOwner, options.openFiles())) {
+        serial.addLog("[Upload] Sketch closed — upload cancelled.");
+        return { success: false, elapsed_ms: 0, stdout: "", stderr: "Upload cancelled.", error: "Cancelled" };
       }
     }
 
@@ -290,6 +335,7 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
       );
     }
     setIsUploading(true);
+    setIsCancellingUpload(false);
     setIsConsoleOpen(true);
     setLastUploadFailed(false);
     serial.addLog(`\n[Uploader] Preparing upload to ${board.name} on ${port.port_name} (${effectiveFqbn})...`);
@@ -299,8 +345,9 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
     }
     const localController = new AbortController();
     uploadAbortController = localController;
+    activeUploadOwner = uploadOwner;
     const currentSignal = localController.signal;
-    const onExternalAbort = () => localController.abort();
+    const onExternalAbort = () => cancelUpload();
     signal?.addEventListener("abort", onExternalAbort, { once: true });
     didStreamUploadLogs = false;
 
@@ -346,6 +393,9 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
         setLastAction("upload");
         setLastBuildSuccess(true);
         setLastElapsedMs(result.elapsed_ms);
+      } else if (isUploadStoppedMessage(result.stderr)) {
+        // Non-blocking core/library gate: keep Retry/Safe-Upload hidden and don't show "Upload failed in 0ms".
+        setLastUploadFailed(false);
       } else {
         setLastUploadFailed(true);
         setLastAction("upload");
@@ -360,11 +410,7 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
         return { success: false, elapsed_ms: 0, stdout: "", stderr: "Upload cancelled.", error: "Cancelled" };
       }
       const errMsg = getErrorMessage(e);
-      if (
-        currentSignal.aborted ||
-        errMsg.toLowerCase().includes("aborted") ||
-        errMsg.toLowerCase().includes("cancelled")
-      ) {
+      if (currentSignal.aborted || isCancellationMessage(errMsg)) {
         serial.addLog("[Upload] Upload cancelled.");
         setLastUploadFailed(false);
         return { success: false, elapsed_ms: 0, stdout: "", stderr: "Upload cancelled.", error: "Cancelled" };
@@ -376,8 +422,10 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
       signal?.removeEventListener("abort", onExternalAbort);
       if (uploadAbortController === localController) {
         uploadAbortController = null;
+        activeUploadOwner = null;
       }
       serial.setIsMonitorPaused(false);
+      setIsCancellingUpload(false);
       setIsUploading(false);
     }
   };
@@ -385,6 +433,7 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
   return {
     isCompiling,
     isUploading,
+    isCancellingUpload,
     uploadSpeed,
     setUploadSpeed,
     lastUploadFailed,
@@ -408,6 +457,8 @@ export function useCompilerPipeline(options: CompilerPipelineOptions) {
     handleClearPlotter: serial.handleClearPlotter,
     handleCompile,
     handleUpload,
+    cancelUpload,
+    cancelUploadIfOwnerClosed,
     handleExplainError,
     baudRate: serial.baudRate,
     setBaudRate: serial.setBaudRate,
