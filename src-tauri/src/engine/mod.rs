@@ -33,3 +33,4 @@ pub mod secrets;
 pub mod serial;
 pub mod toolchain;
 pub mod uninstall;
+pub mod updater;

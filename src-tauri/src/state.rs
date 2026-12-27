@@ -7,6 +7,7 @@ use crate::engine::lsp::LspManager;
 use crate::engine::ota::OtaDiscoveryManager;
 use crate::engine::serial::SerialMonitorManager;
 use crate::engine::toolchain::ToolchainRuntimeState;
+use crate::engine::updater::UpdaterManager;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -99,6 +100,7 @@ pub struct AppState {
     pub ota: Arc<OtaDiscoveryManager>,
     pub libraries: Arc<LibraryCatalogState>,
     pub toolchain: Arc<ToolchainRuntimeState>,
+    pub updater: Arc<UpdaterManager>,
     pub agent_cancels: Arc<AgentCancelManager>,
     pub git_watcher: Arc<GitWatcherManager>,
     http: OnceLock<reqwest::Client>,
@@ -115,6 +117,7 @@ impl AppState {
             ota: Arc::new(OtaDiscoveryManager::new()),
             libraries: Arc::new(LibraryCatalogState::new()),
             toolchain: Arc::new(ToolchainRuntimeState::new()),
+            updater: Arc::new(UpdaterManager::new(false)),
             agent_cancels: Arc::new(AgentCancelManager::new()),
             git_watcher: Arc::new(GitWatcherManager::new()),
             http: OnceLock::new(),

@@ -56,6 +56,40 @@ pub async fn get_updater_capabilities(
 }
 
 #[tauri::command]
+pub async fn updater_check(
+    app: AppHandle,
+    state: tauri::State<'_, AppState>,
+    timeout_ms: Option<u64>,
+) -> Result<Option<crate::engine::updater::UpdaterReleaseInfo>, AppError> {
+    state.updater.check(&app, timeout_ms).await
+}
+
+#[tauri::command]
+pub async fn updater_download(
+    app: AppHandle,
+    state: tauri::State<'_, AppState>,
+    version: String,
+) -> Result<crate::engine::updater::UpdaterDownloadResult, AppError> {
+    state.updater.download(&app, &version).await
+}
+
+#[tauri::command]
+pub async fn updater_install(
+    state: tauri::State<'_, AppState>,
+    restart_after_install: bool,
+) -> Result<(), AppError> {
+    state.updater.install(restart_after_install).await
+}
+
+#[tauri::command]
+pub async fn updater_discard_staged(
+    app: AppHandle,
+    state: tauri::State<'_, AppState>,
+) -> Result<(), AppError> {
+    state.updater.discard_staged(&app).await
+}
+
+#[tauri::command]
 pub async fn perform_full_uninstall(
     app: AppHandle,
     state: tauri::State<'_, AppState>,

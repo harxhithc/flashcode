@@ -4,6 +4,15 @@ All notable changes to **FlashCode IDE** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-27
+
+### Fixed
+
+- Fixed auto-update downloads failing or timing out on slow connections by streaming updates to disk with automatic retries and HTTP `Range` resume.
+- Verified update signatures and versions before marking an update ready to install, and automatically cleared corrupted cached files on failure.
+- Kept update error messages visible in Settings until dismissed, preserved ready/downloading updates during failed re-checks, and added clear Resume/Retry actions.
+- Populated `latest.json` release notes from `CHANGELOG.md` and verified signatures against uploaded `.sig` assets before publishing a release.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

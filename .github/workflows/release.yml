@@ -128,6 +128,27 @@ jobs:
           node scripts/fetch-starter-libs.mjs
           ls -lh src-tauri/binaries src-tauri/resources/starter-libs
 
+      - name: Extract changelog release notes
+        id: notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VER="${TAG#v}"
+          body=$(node -e '
+            const fs = require("node:fs");
+            const ver = process.argv[1];
+            const text = fs.existsSync("CHANGELOG.md") ? fs.readFileSync("CHANGELOG.md", "utf8") : "";
+            const esc = ver.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const match = text.match(new RegExp(`^## \\[${esc}\\][^\\n]*\\n([\\s\\S]*?)(?=^## \\[|$(?![\\s\\S]))`, "m"));
+            console.log(match ? match[1].trim() : `FlashCode ${ver} release. See CHANGELOG.md for details.`);
+          ' "$VER")
+          {
+            echo "body<<RELEASE_NOTES_EOF"
+            echo "$body"
+            echo "RELEASE_NOTES_EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Build Tauri Desktop App & Sign Update Artifacts
         uses: tauri-apps/tauri-action@v0
         env:
@@ -137,7 +158,7 @@ jobs:
         with:
           tagName: ${{ github.event.inputs.tag || github.ref_name }}
           releaseName: 'FlashCode ${{ github.event.inputs.tag || github.ref_name }}'
-          releaseBody: 'FlashCode Release. See commit history and changelog for details.'
+          releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
@@ -204,13 +225,46 @@ jobs:
             }
           '
 
-      - name: Attach SBOM and publish completed release
+      - name: Attach SBOM, verify update manifest, and publish completed release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           VER="${TAG#v}"
+          mkdir -p /tmp/release-verify
+          gh release download "$TAG" --pattern "latest.json" --pattern "*.sig" --dir /tmp/release-verify --clobber
+          python3 - "$VER" /tmp/release-verify <<'PY'
+          import json, pathlib, sys, urllib.parse
+          ver = sys.argv[1]
+          root = pathlib.Path(sys.argv[2])
+          latest = json.loads((root / "latest.json").read_text(encoding="utf-8"))
+          if latest.get("version") != ver:
+              raise SystemExit(f"latest.json version mismatch: {latest.get('version')} != {ver}")
+          expected = [
+              "linux-x86_64",
+              "linux-x86_64-appimage",
+              "linux-x86_64-deb",
+              "windows-x86_64",
+              "windows-x86_64-nsis",
+          ]
+          platforms = latest.get("platforms") or {}
+          for key in expected:
+              entry = platforms.get(key)
+              if not entry:
+                  raise SystemExit(f"Missing platform entry in latest.json: {key}")
+              url = entry.get("url", "")
+              if not url.startswith("https://"):
+                  raise SystemExit(f"Non-HTTPS URL for {key}: {url}")
+              asset_name = pathlib.PurePosixPath(urllib.parse.urlparse(url).path).name
+              sig_path = root / f"{asset_name}.sig"
+              if not sig_path.is_file():
+                  raise SystemExit(f"Missing uploaded signature asset for {key}: {sig_path.name}")
+              sig_file = sig_path.read_text(encoding="utf-8").strip()
+              if (entry.get("signature") or "").strip() != sig_file:
+                  raise SystemExit(f"Signature mismatch in latest.json for {key} ({sig_path.name})")
+          print(f"Verified latest.json v{ver} across {len(expected)} platform entries.")
+          PY
           python3 - "$VER" <<'PY'
           import pathlib, re, sys
           ver = sys.argv[1]

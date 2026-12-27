@@ -393,6 +393,7 @@ export const TopBar: Component<TopBarProps> = (props) => {
           when={
             props.updatePhase === "available" ||
             props.updatePhase === "downloading" ||
+            props.updatePhase === "verifying" ||
             props.updatePhase === "ready" ||
             props.updatePhase === "installing"
           }
@@ -408,9 +409,11 @@ export const TopBar: Component<TopBarProps> = (props) => {
             title={
               props.updatePhase === "installing"
                 ? `Installing FlashCode v${props.updateVersion || ""}...`
-                : props.updatePhase === "ready"
-                  ? `FlashCode v${props.updateVersion || ""} is ready — click to restart & apply`
-                  : `FlashCode v${props.updateVersion || ""} update available`
+                : props.updatePhase === "verifying"
+                  ? `Verifying FlashCode v${props.updateVersion || ""} signature...`
+                  : props.updatePhase === "ready"
+                    ? `FlashCode v${props.updateVersion || ""} is ready — click to restart & apply`
+                    : `FlashCode v${props.updateVersion || ""} update available`
             }
           >
             <Sparkles
@@ -426,13 +429,15 @@ export const TopBar: Component<TopBarProps> = (props) => {
             <span class="ui-trim">
               {props.updatePhase === "installing"
                 ? "Installing..."
-                : props.updatePhase === "ready"
-                  ? `Restart v${props.updateVersion || ""}`
-                  : props.updatePhase === "downloading"
-                    ? props.updateProgress && props.updateProgress > 0
-                      ? `Updating ${props.updateProgress}%`
-                      : "Updating..."
-                    : `Update v${props.updateVersion || ""}`}
+                : props.updatePhase === "verifying"
+                  ? "Verifying..."
+                  : props.updatePhase === "ready"
+                    ? `Restart v${props.updateVersion || ""}`
+                    : props.updatePhase === "downloading"
+                      ? props.updateProgress && props.updateProgress > 0
+                        ? `Updating ${props.updateProgress}%`
+                        : "Updating..."
+                      : `Update v${props.updateVersion || ""}`}
             </span>
           </button>
         </Show>

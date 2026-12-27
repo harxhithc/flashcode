@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, RefreshCw, Sparkles, X } from "lucide-solid"
 import type { GovernancePolicy } from "../../services/policy";
 import {
   checkForUpdates,
+  downloadAndStageUpdate,
   openReleasesPage,
   type UpdateState,
 } from "../../services/update/core";
@@ -108,6 +109,9 @@ export const GeneralSettings: Component<GeneralSettingsProps> = (props) => {
             </div>
             <div class="text-[10px] text-text-muted font-mono mt-0.5">
               Last checked: {formatLastCheckedLabel(props.updateState.lastChecked)}
+              <Show when={props.updateState.lastCheckStatus === "error" && props.updateState.phase !== "checking"}>
+                <span class="text-amber-400/90"> · Check failed</span>
+              </Show>
             </div>
           </div>
 
@@ -116,7 +120,11 @@ export const GeneralSettings: Component<GeneralSettingsProps> = (props) => {
               props.onDismissUpdateError();
               void checkForUpdates(true);
             }}
-            disabled={props.updateState.phase === "checking"}
+            disabled={
+              props.updateState.phase === "checking" ||
+              props.updateState.phase === "downloading" ||
+              props.updateState.phase === "verifying"
+            }
             class="px-3 py-1.5 rounded-md bg-bg-hover hover:bg-border-strong active:bg-bg-elevated text-text-primary border border-border-strong hover:border-border-control transition-colors text-xs font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {props.updateState.phase === "checking" ? "Checking..." : "Check Updates"}
@@ -146,9 +154,23 @@ export const GeneralSettings: Component<GeneralSettingsProps> = (props) => {
         </Show>
 
         <Show when={props.updateState.phase === "downloading"}>
-          <div class="flex items-center justify-between pt-1 text-accent-text text-[11px]">
-            <span>Downloading v{props.updateState.info?.version}...</span>
-            <span class="font-mono">{props.updateState.progress}%</span>
+          <div class="flex flex-col gap-0.5 pt-1 text-[11px]">
+            <div class="flex items-center justify-between text-accent-text">
+              <span>Downloading v{props.updateState.info?.version}...</span>
+              <span class="font-mono">{props.updateState.progress}%</span>
+            </div>
+            <Show when={props.updateState.statusDetail}>
+              <span class="text-[10px] text-text-muted font-mono">
+                {props.updateState.statusDetail}
+              </span>
+            </Show>
+          </div>
+        </Show>
+
+        <Show when={props.updateState.phase === "verifying"}>
+          <div class="flex items-center gap-2 pt-1 text-accent-text text-[11px]">
+            <RefreshCw size={12} class="animate-spin shrink-0" />
+            <span>Verifying v{props.updateState.info?.version} signature...</span>
           </div>
         </Show>
 
@@ -197,13 +219,27 @@ export const GeneralSettings: Component<GeneralSettingsProps> = (props) => {
                 <X size={12} />
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() => openReleasesPage()}
-              class="self-start text-[11px] text-accent-text hover:underline cursor-pointer"
-            >
-              Open Releases Page
-            </button>
+            <div class="flex items-center gap-3">
+              <Show when={props.updateState.canRetryDownload && props.updateState.info}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    props.onDismissUpdateError();
+                    void downloadAndStageUpdate();
+                  }}
+                  class="text-[11px] font-medium text-accent-text hover:underline cursor-pointer"
+                >
+                  Retry Download
+                </button>
+              </Show>
+              <button
+                type="button"
+                onClick={() => openReleasesPage()}
+                class="text-[11px] text-accent-text hover:underline cursor-pointer"
+              >
+                Open Releases Page
+              </button>
+            </div>
           </div>
         </Show>
       </div>

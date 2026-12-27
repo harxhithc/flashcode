@@ -34,7 +34,7 @@ use commands::{
     resume_download, scan_missing_libraries, scan_sketch_pins, search_libraries, send_serial_data,
     set_air_gapped_mode, set_api_key, set_ota_password, set_serial_dtr, set_serial_rts,
     start_serial_monitor, stop_serial_monitor, transfer_port_lock, uninstall_library,
-    upload_sketch,
+    updater_check, updater_discard_staged, updater_download, updater_install, upload_sketch,
 };
 
 use tauri::{Listener, Manager};
@@ -50,8 +50,13 @@ pub fn app_window_icon() -> Option<tauri::image::Image<'static>> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let policy = crate::engine::policy::load_governance_policy();
+    let app_state = state::AppState::new();
+    let updater_plugin_enabled = !policy.disable_auto_update && !policy.air_gapped_mode;
+    app_state
+        .updater
+        .set_plugin_registered(updater_plugin_enabled);
     let mut builder = tauri::Builder::default()
-        .manage(state::AppState::new())
+        .manage(app_state)
         .setup(|app| {
             crate::engine::perf_trace::event("app.setup_start", "startup", serde_json::Value::Null);
             if let (Some(win), Some(icon)) = (app.get_webview_window("main"), app_window_icon()) {
@@ -81,7 +86,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init());
 
-    if !policy.disable_auto_update && !policy.air_gapped_mode {
+    if updater_plugin_enabled {
         builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     }
 
@@ -153,6 +158,10 @@ pub fn run() {
             manage_additional_board_urls,
             get_uninstall_manifest,
             get_updater_capabilities,
+            updater_check,
+            updater_download,
+            updater_install,
+            updater_discard_staged,
             perform_full_uninstall,
             scan_missing_libraries,
             get_installed_libraries_detailed,

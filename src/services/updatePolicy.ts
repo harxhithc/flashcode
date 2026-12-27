@@ -4,11 +4,31 @@ export type UpdatePhase =
   | "available"
   | "uptodate"
   | "downloading"
+  | "verifying"
   | "ready"
   | "installing"
   | "error";
 
+export type UpdateErrorCode =
+  | "policy"
+  | "signature"
+  | "signed_version"
+  | "integrity"
+  | "target_missing"
+  | "manifest_missing"
+  | "network"
+  | "disk"
+  | "install"
+  | "unknown";
+
 export type ReleaseChannel = "stable";
+
+export interface ClassifiedUpdaterError {
+  code: UpdateErrorCode;
+  message: string;
+  transient: boolean;
+  canRetryDownload: boolean;
+}
 
 import { SETTINGS_KEYS, resolveStorageAdapter, type StorageLike } from "./settingsStore.ts";
 import { logger } from "./logger.ts";
@@ -112,47 +132,159 @@ export function getRetryDelayMs(retryAttempt: number): number | null {
   return RETRY_BACKOFF_DELAYS_MS[retryAttempt] ?? null;
 }
 
-export function classifyUpdaterError(err: unknown): { message: string; transient: boolean } {
+export function classifyUpdaterError(err: unknown): ClassifiedUpdaterError {
   const raw = String((err as { message?: unknown })?.message || err || "").trim();
   const lower = raw.toLowerCase();
+  const httpMatch = lower.match(/\bhttp\s+(\d{3})\b/);
+  const httpCode = httpMatch?.[1];
 
-  if (lower.includes("signature") || lower.includes("minisign") || lower.includes("pubkey")) {
+  if (
+    lower.includes("air-gapped") ||
+    lower.includes("administrator governance") ||
+    lower.includes("updater is inactive") ||
+    lower.includes("insecure updater") ||
+    lower.includes("insecure redirect") ||
+    lower.includes("https required")
+  ) {
     return {
-      message: "Security check failed: release Ed25519 signature verification mismatch.",
+      code: "policy",
+      message: raw || "Updates are blocked by policy.",
       transient: false,
+      canRetryDownload: false,
     };
   }
   if (
+    lower.includes("signed for version") ||
+    lower.includes("does not specify the version") ||
+    lower.includes("missingsignedversion") ||
+    lower.includes("signedversionmismatch")
+  ) {
+    return {
+      code: "signed_version",
+      message:
+        "Security check failed: downloaded package version does not match the signed release manifest.",
+      transient: false,
+      canRetryDownload: false,
+    };
+  }
+  if (lower.includes("signature") || lower.includes("minisign") || lower.includes("pubkey")) {
+    return {
+      code: "signature",
+      message: "Security check failed: release Ed25519 signature verification mismatch.",
+      transient: false,
+      canRetryDownload: false,
+    };
+  }
+  if (
+    lower.includes("checksum") ||
+    lower.includes("sha256") ||
+    lower.includes("digest") ||
+    lower.includes("integrity") ||
+    lower.includes("truncated") ||
+    lower.includes("incomplete transfer") ||
+    lower.includes("size mismatch") ||
+    lower.includes("invalid updater binary format") ||
+    lower.includes("invalid content-range")
+  ) {
+    return {
+      code: "integrity",
+      message: raw.length > 0 && raw.length < 180 ? raw : "Downloaded update failed integrity check. Retry to resume or re-download.",
+      transient: true,
+      canRetryDownload: true,
+    };
+  }
+  if (
+    lower.includes("not found in the response") ||
+    lower.includes("targetsnotfound") ||
+    lower.includes("targetnotfound")
+  ) {
+    return {
+      code: "target_missing",
+      message: "No update package was found for this platform in the release manifest.",
+      transient: false,
+      canRetryDownload: false,
+    };
+  }
+  if (
+    httpCode === "404" ||
     lower.includes("valid release json") ||
     lower.includes("404") ||
     lower.includes("not found")
   ) {
     return {
+      code: "manifest_missing",
       message: "Could not fetch release manifest (HTTP 404). Verify GitHub releases asset latest.json exists.",
       transient: true,
+      canRetryDownload: false,
+    };
+  }
+  if (
+    lower.includes("no space") ||
+    lower.includes("read-only") ||
+    lower.includes("permission denied") ||
+    lower.includes("failed to create temporary")
+  ) {
+    return {
+      code: "disk",
+      message: raw || "Insufficient disk space or permission error while staging update.",
+      transient: false,
+      canRetryDownload: true,
+    };
+  }
+  if (
+    httpCode === "403" ||
+    httpCode === "408" ||
+    httpCode === "429" ||
+    httpCode === "500" ||
+    httpCode === "502" ||
+    httpCode === "503" ||
+    httpCode === "504"
+  ) {
+    return {
+      code: "network",
+      message:
+        httpCode === "403" || httpCode === "429"
+          ? `Update server rate-limited or denied the request (HTTP ${httpCode}). Try again shortly.`
+          : `Update server returned HTTP ${httpCode}. Try again shortly.`,
+      transient: true,
+      canRetryDownload: true,
     };
   }
   if (
     lower.includes("dns") ||
     lower.includes("error sending request") ||
+    lower.includes("failed to reach") ||
+    lower.includes("download request failed") ||
+    lower.includes("stream interrupted") ||
+    lower.includes("error decoding response body") ||
+    lower.includes("unexpected eof") ||
+    lower.includes("connection reset") ||
+    lower.includes("broken pipe") ||
+    lower.includes("stalled") ||
     lower.includes("connect") ||
     lower.includes("timed out") ||
     lower.includes("timeout") ||
     lower.includes("network") ||
+    lower.includes("offline") ||
+    lower.includes("unreachable") ||
     lower.includes("502") ||
     lower.includes("503") ||
     lower.includes("504") ||
     lower.includes("429")
   ) {
     return {
+      code: "network",
       message: "Offline or update server unreachable. Check your internet connection.",
       transient: true,
+      canRetryDownload: true,
     };
   }
 
   return {
-    message: raw.length > 0 && raw.length < 160 ? raw : "Unable to reach update server.",
+    code: "unknown",
+    message: raw.length > 0 && raw.length < 180 ? raw : "Unable to reach update server.",
     transient: true,
+    canRetryDownload: false,
   };
 }
 

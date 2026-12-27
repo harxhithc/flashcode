@@ -41,6 +41,9 @@ export const UpdateModal: Component<UpdateModalProps> = (props) => {
 
   const formatBytes = (bytes: number) => {
     if (bytes <= 0) return "0 MB";
+    if (bytes < 1024 * 1024) {
+      return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
     const mb = bytes / (1024 * 1024);
     return `${mb.toFixed(1)} MB`;
   };
@@ -106,7 +109,7 @@ export const UpdateModal: Component<UpdateModalProps> = (props) => {
                 </div>
                 <div class="flex items-center gap-1.5 text-[11px] text-text-muted font-mono">
                   <ShieldCheck size={14} class="text-success-text" />
-                  <span>Ed25519 Cryptographic Signature Verified</span>
+                  <span>No newer signed release available</span>
                 </div>
               </div>
             </Show>
@@ -169,7 +172,27 @@ export const UpdateModal: Component<UpdateModalProps> = (props) => {
 
                 <div class="flex items-center justify-between text-[11px] text-text-muted font-mono">
                   <span>{formatBytes(state().downloadedBytes)} / {formatBytes(state().totalBytes)}</span>
-                  <span>Verified download</span>
+                  <span>
+                    {state().statusDetail ||
+                      (state().downloadAttempt > 1
+                        ? `Attempt ${state().downloadAttempt}/${state().downloadMaxAttempts}`
+                        : "Resumable download")}
+                  </span>
+                </div>
+              </div>
+            </Show>
+
+            {/* Verifying State */}
+            <Show when={state().phase === "verifying"}>
+              <div class="flex flex-col items-center justify-center py-8 gap-3 text-text-secondary">
+                <Loader2 size={28} class="animate-spin text-accent-text" />
+                <div class="text-center">
+                  <p class="text-xs font-medium">
+                    Verifying FlashCode v{state().info?.version || ""}...
+                  </p>
+                  <p class="text-[11px] text-text-muted mt-1">
+                    {state().statusDetail || "Checking Ed25519 signature and release version."}
+                  </p>
                 </div>
               </div>
             </Show>
@@ -243,6 +266,12 @@ export const UpdateModal: Component<UpdateModalProps> = (props) => {
                     <p class="text-[11px] text-danger-text mt-1 font-mono break-words">
                       {state().errorMessage}
                     </p>
+                    <Show when={state().canRetryDownload && state().downloadedBytes > 0}>
+                      <p class="text-[11px] text-text-muted mt-1 font-mono">
+                        Saved {formatBytes(state().downloadedBytes)}
+                        {state().totalBytes > 0 ? ` / ${formatBytes(state().totalBytes)}` : ""} — retry resumes from where it stopped.
+                      </p>
+                    </Show>
                   </div>
                 </div>
                 <button
@@ -315,16 +344,25 @@ export const UpdateModal: Component<UpdateModalProps> = (props) => {
 
               {/* Up to Date / Error / Idle State Buttons */}
               <Show when={state().phase === "uptodate" || state().phase === "error" || state().phase === "idle"}>
+                <Show when={state().phase === "error" && state().canRetryDownload && state().info}>
+                  <button
+                    onClick={downloadAndStageUpdate}
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-accent hover:bg-accent-hover text-accent-fg font-semibold transition-colors text-xs cursor-pointer"
+                  >
+                    <Download size={12} />
+                    <span>{state().downloadedBytes > 0 ? "Resume Download" : "Retry Download"}</span>
+                  </button>
+                </Show>
                 <button
                   onClick={() => checkForUpdates(true)}
-                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bg-hover hover:bg-border-strong text-text-primary transition-colors text-xs"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bg-hover hover:bg-border-strong text-text-primary transition-colors text-xs cursor-pointer"
                 >
                   <RefreshCw size={12} />
                   <span>Check Again</span>
                 </button>
                 <button
                   onClick={props.onClose}
-                  class="px-3.5 py-1.5 rounded-md bg-bg-hover hover:bg-border-strong text-text-primary transition-colors text-xs"
+                  class="px-3.5 py-1.5 rounded-md bg-bg-hover hover:bg-border-strong text-text-primary transition-colors text-xs cursor-pointer"
                 >
                   Close
                 </button>

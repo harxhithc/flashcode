@@ -13,10 +13,11 @@ import {
   bumpSchedulerGeneration,
   checkForUpdates,
   clearRetryTimer,
-  closeActiveUpdate,
+  clearStagedHandleOnly,
   ensureUpdaterCapabilities,
-  getActiveUpdate,
   getSchedulerGeneration,
+  hasStagedUpdateReady,
+  installStagedUpdate,
   relaunchAppAdapter,
   setTransientRetryAttempt,
   setUpdateState,
@@ -43,21 +44,22 @@ export async function applyUpdateAndRelaunch(options?: {
     return false;
   }
 
-  const active = getActiveUpdate();
-  if (!active) {
+  if (!hasStagedUpdateReady()) {
     setUpdateState((s) => ({
       ...s,
       phase: "error",
       errorMessage: "No verified update package is currently staged. Check for updates again.",
+      errorCode: "integrity",
+      canRetryDownload: Boolean(s.info),
     }));
     return false;
   }
 
-  setUpdateState((s) => ({ ...s, phase: "installing", errorMessage: null }));
+  setUpdateState((s) => ({ ...s, phase: "installing", errorMessage: null, errorCode: null }));
 
   try {
-    await active.install({ restartAfterInstall: true });
-    await closeActiveUpdate();
+    await installStagedUpdate(true);
+    clearStagedHandleOnly();
     await relaunchAppAdapter();
     return true;
   } catch (err: unknown) {
@@ -70,8 +72,9 @@ export async function applyUpdateAndRelaunch(options?: {
 
     setUpdateState((s) => ({
       ...s,
-      phase: getActiveUpdate() ? "ready" : "error",
+      phase: hasStagedUpdateReady() ? "ready" : "error",
       errorMessage: hint,
+      errorCode: "install",
     }));
     return false;
   }
@@ -100,10 +103,9 @@ export async function handleWindowCloseForUpdate(options: {
 
   const caps = await ensureUpdaterCapabilities();
   const state = updateState();
-  const active = getActiveUpdate();
   const decision = shouldInstallOnClose({
     phase: state.phase,
-    hasActiveUpdate: active !== null,
+    hasActiveUpdate: hasStagedUpdateReady(),
     isDevBuild: caps?.isDevBuild ?? false,
     supportsSilentExitInstall: caps?.supportsSilentExitInstall ?? false,
     applyOnExitRequested: state.applyOnExitRequested,
@@ -111,13 +113,13 @@ export async function handleWindowCloseForUpdate(options: {
     isUploading: options.isUploading,
   });
 
-  if (!decision.install || !active) {
+  if (!decision.install) {
     return false;
   }
 
   options.preventDefault();
   closeInstallInProgress = true;
-  setUpdateState((s) => ({ ...s, phase: "installing", errorMessage: null }));
+  setUpdateState((s) => ({ ...s, phase: "installing", errorMessage: null, errorCode: null }));
 
   const win = getCurrentWindow();
   if (decision.hideWindowDuringInstall) {
@@ -127,8 +129,8 @@ export async function handleWindowCloseForUpdate(options: {
   }
 
   try {
-    await active.install({ restartAfterInstall: false });
-    await closeActiveUpdate();
+    await installStagedUpdate(false);
+    clearStagedHandleOnly();
   } catch (err) {
     logger.warn("updater", "Close-time install did not complete", err);
   } finally {
@@ -198,7 +200,8 @@ export function initAutoUpdateSchedule(
     if (
       updateState().autoUpdateEnabled &&
       updateState().phase !== "ready" &&
-      updateState().phase !== "downloading"
+      updateState().phase !== "downloading" &&
+      updateState().phase !== "verifying"
     ) {
       setTransientRetryAttempt(0);
       void checkForUpdates(false);

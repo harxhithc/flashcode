@@ -126,10 +126,11 @@ export function useSettingsForm(options: UseSettingsFormOptions) {
 
     if (isErr) {
       setUpdateErrorVisible(true);
-      const timer = setTimeout(() => setUpdateErrorVisible(false), 8000);
-      return () => clearTimeout(timer);
+      return undefined;
     }
     if (!s.autoUpdateEnabled && s.phase !== "error") {
+      setUpdateErrorVisible(false);
+    } else if (s.phase !== "error" && s.lastCheckStatus !== "error") {
       setUpdateErrorVisible(false);
     }
     return undefined;
