@@ -46,7 +46,13 @@ export const PortSelectorModal: Component<PortSelectorModalProps> = (props) => {
 
   createEffect(() => {
     if (props.isOpen) {
-      fetchLocks();
+      void props.ports;
+      void fetchLocks();
+    }
+  });
+
+  createEffect(() => {
+    if (props.isOpen) {
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === "Escape") props.onClose();
       };
@@ -173,7 +179,7 @@ export const PortSelectorModal: Component<PortSelectorModalProps> = (props) => {
                         isLockedByOther()
                           ? "bg-bg-surface border-border-subtle text-text-secondary hover:bg-bg-elevated hover:border-border-strong"
                           : isSelected()
-                          ? "bg-bg-elevated border-accent text-text-primary"
+                          ? "bg-bg-elevated border-border-strong text-text-primary"
                           : "bg-bg-surface border-border-subtle text-text-muted hover:bg-bg-elevated hover:text-text-primary"
                       }`}
                     >
@@ -282,7 +288,7 @@ export const PortSelectorModal: Component<PortSelectorModalProps> = (props) => {
                         }}
                         class={`w-full text-left p-3 rounded-lg border transition-colors duration-150 ease-out flex items-center justify-between ${
                           isSelected()
-                            ? "bg-bg-elevated border-accent text-text-primary"
+                            ? "bg-bg-elevated border-border-strong text-text-primary"
                             : "bg-bg-surface border-border-subtle text-text-muted hover:bg-bg-elevated hover:text-text-primary"
                         }`}
                         title={`Select OTA target ${port.ipAddress || port.port_name}`}

@@ -2,12 +2,15 @@ import { createSignal, createMemo, onMount, onCleanup } from "solid-js";
 import type { BoardConfigOption, BoardInfo, SerialPortInfo } from "../services/hardware";
 import {
   arePortListsEqual,
+  detectUsbPorts,
   getDefaultBoards,
-  detectSerialPorts,
   getBoardOptions,
   loadCachedBoardInfo,
+  mergeFreshUsbPorts,
+  reconcilePortList,
   saveCachedBoardInfo,
 } from "../services/hardware";
+import { discoverOtaDevices, isOtaPort, mergePortTargets } from "../services/ota.ts";
 import {
   installOrUpdateCore,
   manageAdditionalBoardUrls,
@@ -75,8 +78,10 @@ export function useHardwareSelection(options: UseHardwareSelectionOptions) {
 
   let coreInstallQueue: Promise<void> = Promise.resolve();
   let boardOptionsReqSeq = 0;
+  let usbSyncSeq = 0;
+  let hasCompletedInitialPortScan = false;
   let portPollTimer: ReturnType<typeof setTimeout> | null = null;
-  let unlistenBoardsUpdated: (() => void) | null = null;
+  const unlisteners: Array<() => void> = [];
   let isDestroyed = false;
   let shellReadySent = false;
 
@@ -179,34 +184,50 @@ export function useHardwareSelection(options: UseHardwareSelectionOptions) {
     }
   };
 
-  const refreshPorts = async (silent = false) => {
+  const applyDetectedPorts = (detected: SerialPortInfo[], emitLogs: boolean) => {
+    const savedPort = getStringSetting(SETTINGS_KEYS.SELECTED_PORT_NAME, "");
+    const reconciled = reconcilePortList(ports(), detected, selectedPort(), savedPort);
+    if (reconciled.changed) {
+      setPorts(reconciled.ports);
+    }
+    selectPort(reconciled.nextSelected);
+    if (emitLogs && reconciled.changed) {
+      for (const added of reconciled.added) {
+        options.addLog(
+          `[Hardware] Microcontroller connected: ${added.port_name} (${added.description})`
+        );
+      }
+      for (const removed of reconciled.removed) {
+        options.addLog(`[Hardware] Microcontroller on ${removed.port_name} disconnected.`);
+      }
+    }
+  };
+
+  const refreshUsbPortsOnly = async (emitLogs: boolean) => {
+    const reqId = ++usbSyncSeq;
     try {
-      const detected = await detectSerialPorts(undefined, !silent);
-      if (!arePortListsEqual(ports(), detected)) {
-        setPorts(detected);
-      }
-      if (detected.length > 0) {
-        const current = selectedPort();
-        let portToSelect: SerialPortInfo | null = null;
-        if (current && detected.some((p) => p.port_name === current.port_name)) {
-          portToSelect = current;
-        } else {
-          const savedPort = getStringSetting(SETTINGS_KEYS.SELECTED_PORT_NAME, "");
-          if (savedPort) {
-            const matched = detected.find((p) => p.port_name === savedPort);
-            if (matched) portToSelect = matched;
-          }
-          if (!portToSelect) {
-            portToSelect = detected[0] ?? null;
-          }
-        }
-        selectPort(portToSelect);
-      } else {
-        selectPort(null);
-      }
+      const usbPorts = await detectUsbPorts();
+      if (isDestroyed || reqId !== usbSyncSeq) return;
+      applyDetectedPorts(mergeFreshUsbPorts(ports(), usbPorts), emitLogs);
     } catch {
       // Non-fatal serial port detection failure
     }
+  };
+
+  const refreshPorts = async (silent = false) => {
+    const emitLogs = hasCompletedInitialPortScan;
+    const usbTask = refreshUsbPortsOnly(emitLogs);
+    const otaTask = isTauri()
+      ? discoverOtaDevices(!silent)
+          .then((otaDevices) => {
+            if (isDestroyed) return;
+            const currentUsb = ports().filter((p) => !p.isOta && !isOtaPort(p.port_name));
+            applyDetectedPorts(mergePortTargets(currentUsb, otaDevices), false);
+          })
+          .catch(() => {})
+      : Promise.resolve();
+    await Promise.all([usbTask, otaTask]);
+    hasCompletedInitialPortScan = true;
   };
 
   const boardMismatch = createMemo(() => {
@@ -273,9 +294,30 @@ export function useHardwareSelection(options: UseHardwareSelectionOptions) {
     return coreInstallQueue;
   };
 
+  const handleWindowFocus = () => {
+    void refreshUsbPortsOnly(hasCompletedInitialPortScan);
+  };
+
+  const handleVisibilityChange = () => {
+    if (typeof document !== "undefined" && document.visibilityState === "visible") {
+      void refreshUsbPortsOnly(hasCompletedInitialPortScan);
+    }
+  };
+
   onMount(async () => {
+    const registerListener = <T,>(eventName: string, handler: (payload: T) => void) => {
+      listenEvent<T>(eventName, handler)
+        .then((unlisten) => {
+          if (isDestroyed) unlisten();
+          else unlisteners.push(unlisten);
+        })
+        .catch((err: unknown) => {
+          logger.warn("hardware", `Failed to register ${eventName} listener`, err);
+        });
+    };
+
     if (isTauri()) {
-      listenEvent<BoardInfo[]>("boards-updated", (updatedBoards) => {
+      registerListener<BoardInfo[]>("boards-updated", (updatedBoards) => {
         if (!Array.isArray(updatedBoards) || updatedBoards.length === 0) return;
         setBoards(updatedBoards);
         const savedFqbn = getStringSetting(SETTINGS_KEYS.SELECTED_BOARD_FQBN, "");
@@ -283,14 +325,25 @@ export function useHardwareSelection(options: UseHardwareSelectionOptions) {
           const matched = updatedBoards.find((b) => b.fqbn === savedFqbn);
           if (matched) selectBoard(matched);
         }
-      })
-        .then((unlisten) => {
-          if (isDestroyed) unlisten();
-          else unlistenBoardsUpdated = unlisten;
-        })
-        .catch((err: unknown) => {
-          logger.warn("hardware", "Failed to register boards-updated listener", err);
-        });
+      });
+
+      // Register hotplug listeners before the initial scan so no plug/unplug events are dropped.
+      registerListener<SerialPortInfo[]>("serial-ports-updated", (usbPorts) => {
+        if (!Array.isArray(usbPorts)) return;
+        usbSyncSeq += 1;
+        applyDetectedPorts(mergeFreshUsbPorts(ports(), usbPorts), hasCompletedInitialPortScan);
+      });
+
+      registerListener<string>("serial-disconnected", () => {
+        void refreshUsbPortsOnly(hasCompletedInitialPortScan);
+      });
+    }
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("focus", handleWindowFocus);
+    }
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", handleVisibilityChange);
     }
 
     const boardsT0 = startPerfTimer();
@@ -322,64 +375,33 @@ export function useHardwareSelection(options: UseHardwareSelectionOptions) {
     ]);
     notifyShellReady();
 
-    let isCheckingPorts = false;
-    let portPollDelay = 3000;
-
-    const checkPortChanges = async () => {
-      if (isCheckingPorts || options.isUploading() || options.isCompiling()) return;
-      isCheckingPorts = true;
-      try {
-        const detected = await detectSerialPorts(undefined, false);
-        const prev = ports();
-
-        if (!arePortListsEqual(prev, detected)) {
-          portPollDelay = 3000;
-          setPorts(detected);
-
-          const newPort = detected.find((p) => !prev.some((old) => old.port_name === p.port_name));
-          if (newPort) {
-            selectPort(newPort);
-            options.addLog(
-              `[Hardware] Microcontroller connected: ${newPort.port_name} (${newPort.description})`
-            );
-          }
-
-          const unpluggedPort = prev.find(
-            (old) => !detected.some((p) => p.port_name === old.port_name)
-          );
-          if (unpluggedPort) {
-            const current = selectedPort();
-            if (current?.port_name === unpluggedPort.port_name) {
-              selectPort(detected[0] || null);
-            }
-            options.addLog(`[Hardware] Microcontroller on ${unpluggedPort.port_name} disconnected.`);
-          }
-        } else {
-          portPollDelay = Math.min(Math.round(portPollDelay * 1.5), 4000);
-        }
-      } catch {
-        // Non-fatal port polling error
-      } finally {
-        isCheckingPorts = false;
-      }
-    };
-
-    const scheduleNextCheck = () => {
-      if (isDestroyed) return;
-      portPollTimer = setTimeout(async () => {
-        await checkPortChanges();
-        scheduleNextCheck();
-      }, portPollDelay);
-    };
-
-    scheduleNextCheck();
+    if (!isTauri()) {
+      let portPollDelay = 2500;
+      const scheduleNextCheck = () => {
+        if (isDestroyed) return;
+        portPollTimer = setTimeout(async () => {
+          const prev = ports();
+          await refreshUsbPortsOnly(true);
+          portPollDelay = arePortListsEqual(prev, ports())
+            ? Math.min(Math.round(portPollDelay * 1.3), 4000)
+            : 2500;
+          scheduleNextCheck();
+        }, portPollDelay);
+      };
+      scheduleNextCheck();
+    }
   });
 
   onCleanup(() => {
     isDestroyed = true;
-    if (unlistenBoardsUpdated) {
-      unlistenBoardsUpdated();
-      unlistenBoardsUpdated = null;
+    while (unlisteners.length > 0) {
+      unlisteners.pop()?.();
+    }
+    if (typeof window !== "undefined") {
+      window.removeEventListener("focus", handleWindowFocus);
+    }
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     }
     if (portPollTimer) {
       clearTimeout(portPollTimer);

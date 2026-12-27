@@ -87,7 +87,9 @@ impl SerialDetector {
                     let file_name = entry.file_name().to_string_lossy().to_string();
                     if file_name.starts_with("ttyUSB") || file_name.starts_with("ttyACM") {
                         let dev_path = format!("/dev/{}", file_name);
-                        if ports.iter().any(|p| p.port_name == dev_path) {
+                        if !Path::new(&dev_path).exists()
+                            || ports.iter().any(|p| p.port_name == dev_path)
+                        {
                             continue;
                         }
                         let device_path = entry.path().join("device");
@@ -160,6 +162,7 @@ impl SerialDetector {
             }
         }
 
+        ports.sort_by(|a, b| a.port_name.cmp(&b.port_name));
         ports
     }
 

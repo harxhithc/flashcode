@@ -292,7 +292,7 @@ export const TopBar: Component<TopBarProps> = (props) => {
         {/* Serial Port Dropdown Button (Standardized Padding, Icon, & Balanced Width) */}
         <button
           onClick={props.onSelectPortClick}
-          class={`h-7 flex items-center gap-1.5 px-2.5 rounded text-xs border transition-colors font-medium ${
+          class={`h-7 flex items-center gap-1.5 px-2.5 rounded text-xs border transition-colors font-medium focus:outline-none focus-visible:border-border-strong ${
             props.isPortTakenOver
               ? "bg-bg-elevated hover:bg-bg-hover text-warning-text border-border-subtle hover:border-border-strong"
               : "bg-bg-elevated hover:bg-bg-hover text-text-secondary border-border-subtle hover:border-border-strong"

@@ -1,5 +1,6 @@
 pub mod locks;
 pub mod port_io;
+pub mod port_watch;
 pub mod utf8;
 
 pub use locks::{
@@ -183,6 +184,7 @@ pub(super) fn emit_event<T: Serialize + Clone>(
 
 pub(super) fn emit_disconnect(app: &AppHandle, win_label: Option<&str>, port: &str) {
     crate::engine::platform::emit_window_or_app(Some(app), win_label, "serial-disconnected", port);
+    port_watch::emit_ports_snapshot_now(app.clone());
 }
 
 impl SerialMonitorManager {

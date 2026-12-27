@@ -61,6 +61,10 @@ pub fn run() {
             let st = app.state::<state::AppState>();
             let toolchain_state = std::sync::Arc::clone(&st.toolchain);
             let toolchain_for_ready = std::sync::Arc::clone(&st.toolchain);
+            engine::serial::port_watch::spawn_port_watcher(
+                app_handle.clone(),
+                st.toolchain.shutdown_receiver(),
+            );
             // Register synchronously before setup returns so early ui-shell-ready emits are never missed.
             app.once("ui-shell-ready", move |_| {
                 toolchain_for_ready.mark_ui_shell_ready();

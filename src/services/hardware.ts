@@ -1,6 +1,6 @@
 import { invokeCommand, getCurrentWindowLabel } from "./ipc.ts";
 import { isTauri, parseAppError, safeFetchJson } from "./utils.ts";
-import { discoverOtaDevices, mergePortTargets, type PortTarget } from "./ota.ts";
+import { discoverOtaDevices, isOtaPort, mergePortTargets, type PortTarget } from "./ota.ts";
 import { getBaseFqbn } from "./fqbn.ts";
 import { logger } from "./logger.ts";
 
@@ -76,22 +76,84 @@ export async function getDefaultBoards(force = false, signal?: AbortSignal): Pro
   return data;
 }
 
-export async function detectSerialPorts(
-  signal?: AbortSignal,
-  forceRefresh = false
-): Promise<SerialPortInfo[]> {
+export function mergeFreshUsbPorts<T extends SerialPortInfo>(
+  currentPorts: readonly T[],
+  freshUsbPorts: readonly T[]
+): T[] {
+  const existingOta = currentPorts.filter((p) => p.isOta || isOtaPort(p.port_name));
+  const seen = new Set(freshUsbPorts.map((p) => p.port_name));
+  const merged = [...freshUsbPorts];
+  for (const ota of existingOta) {
+    if (!seen.has(ota.port_name)) {
+      seen.add(ota.port_name);
+      merged.push(ota);
+    }
+  }
+  return merged;
+}
+
+export function reconcilePortList(
+  prev: SerialPortInfo[],
+  next: SerialPortInfo[],
+  currentSelected: SerialPortInfo | null,
+  savedPortName: string
+): {
+  ports: SerialPortInfo[];
+  changed: boolean;
+  nextSelected: SerialPortInfo | null;
+  added: SerialPortInfo[];
+  removed: SerialPortInfo[];
+} {
+  const changed = !arePortListsEqual(prev, next);
+  const prevNames = new Set(prev.map((p) => p.port_name));
+  const nextNames = new Set(next.map((p) => p.port_name));
+  const added = next.filter((p) => !prevNames.has(p.port_name));
+  const removed = prev.filter((p) => !nextNames.has(p.port_name));
+
+  let nextSelected: SerialPortInfo | null = null;
+  const newlyAddedUsb = added.find((p) => !p.isOta && !isOtaPort(p.port_name));
+  if (newlyAddedUsb) {
+    nextSelected = newlyAddedUsb;
+  } else if (currentSelected) {
+    nextSelected = next.find((p) => p.port_name === currentSelected.port_name) ?? null;
+  }
+  if (!nextSelected && next.length > 0) {
+    if (savedPortName) {
+      nextSelected = next.find((p) => p.port_name === savedPortName) ?? null;
+    }
+    if (!nextSelected) {
+      nextSelected = next[0] ?? null;
+    }
+  }
+
+  return { ports: next, changed, nextSelected, added, removed };
+}
+
+export async function detectUsbPorts(signal?: AbortSignal): Promise<SerialPortInfo[]> {
   if (isTauri()) {
-    const [usbPorts, otaDevices] = await Promise.all([
-      invokeCommand<SerialPortInfo[]>("detect_serial_ports"),
-      discoverOtaDevices(forceRefresh),
-    ]);
-    return mergePortTargets(usbPorts, otaDevices);
+    const usbPorts = await invokeCommand<SerialPortInfo[]>("detect_serial_ports");
+    return Array.isArray(usbPorts) ? usbPorts : [];
   }
 
   const res = await fetch("/api/ports", { ...(signal ? { signal } : {}) });
   const data = await safeFetchJson<SerialPortInfo[]>(res);
   if (!Array.isArray(data)) throw new Error("Failed to query hardware serial ports");
   return data;
+}
+
+export async function detectSerialPorts(
+  signal?: AbortSignal,
+  forceRefresh = false
+): Promise<SerialPortInfo[]> {
+  if (isTauri()) {
+    const [usbPorts, otaDevices] = await Promise.all([
+      detectUsbPorts(signal),
+      discoverOtaDevices(forceRefresh),
+    ]);
+    return mergePortTargets(usbPorts, otaDevices);
+  }
+
+  return detectUsbPorts(signal);
 }
 
 export interface BoardConfigOptionValue {
